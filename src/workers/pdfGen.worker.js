@@ -42,6 +42,8 @@ const GENERATORS = {
     () => import('../wizards/generators/CableTestPdfGenerator.js'),
   ConductorTensionPdfGenerator:
     () => import('../wizards/generators/ConductorTensionPdfGenerator.js'),
+  LvServiceBoxPdfGenerator:
+    () => import('../wizards/generators/LvServiceBoxPdfGenerator.js'),
 }
 
 // ── Exposed API ───────────────────────────────────────────────────────────────
@@ -77,4 +79,5 @@ Comlink.expose({
     return Comlink.transfer(bytes, [bytes.buffer])
   },
 })
+
 

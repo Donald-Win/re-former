@@ -16,6 +16,7 @@ import DistPanelWizard from './wizards/DistPanelWizard'
 import StreetlightWizard from './wizards/StreetlightWizard'
 import CableTestWizard from './wizards/CableTestWizard'
 import ConductorTensionWizard from './wizards/ConductorTensionWizard'
+import LvServiceBoxWizard from './wizards/LvServiceBoxWizard'
 import { AuthGate } from './auth/AuthGate'
 import { ensureFreshAccess } from './auth/auth'
 import { UserSettings } from './shared/UserSettings'
@@ -25,7 +26,7 @@ import { PdfCanvasPreview } from './shared/PdfCanvasPreview'
 import { setAppVersion, reportError, describeError } from './shared/errorLog'
 import { CopyDiagnosticsButton } from './shared/CopyDiagnosticsButton'
 
-const APP_VERSION = '2.36.0'
+const APP_VERSION = '2.37.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -127,6 +128,13 @@ const WIZARD_CONFIG = {
     fileName:  '360S014EQ.pdf',
     accent:    '#4f46e5',
     Component: ConductorTensionWizard,
+  },
+  '220F028C': {
+    label:     '220F028C – LV Service Boxes, Cabinets and Vaults Commissioning Certificate',
+    pdfName:   'LV Service Box Commissioning Certificate',
+    fileName:  '220F028C.pdf',
+    accent:    '#4f46e5',
+    Component: LvServiceBoxWizard,
   },
 }
 
@@ -1400,4 +1408,5 @@ function App() {
 }
 
 export default App
+
 
