@@ -3,10 +3,13 @@
  * bundle.cjs — Project codebase bundler for AI-assisted development.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * BUNDLE TOOL VERSION: 2.0.1   (this is the tool's own version — independent
+ * BUNDLE TOOL VERSION: 2.0.2   (this is the tool's own version — independent
  * of the app's APP_VERSION in src/App.jsx / CHANGELOGS in src/changelog.js)
  *
  * Tool changelog
+ *   2.0.2 — Added geoid data (public/geoid/ folder and the large
+ *           nz-quasigeoid-2016.csv / nzgeoid2016.json files) to the default
+ *           ignore lists, so they no longer dominate the bundle.
  *   2.0.1 — Fixed: binary files (e.g. .ttf fonts) no longer leak NUL bytes
  *           into the dump. Added font/archive/office extensions to the
  *           ignore list and a NUL-byte sniff as a catch-all.
@@ -71,8 +74,12 @@ const { execSync } = require('child_process');
 const ignoreDirs = [
   'node_modules', '.git', '.github', 'dist', 'build', '.next', '.idea',
   '.vscode', 'public/icons', 'coverage', '.cache', '.netlify', '.vercel',
+  'geoid',                 // public/geoid/ — matched by directory name during scans
 ];
-const ignoreFiles = ['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bundle.cjs', '.DS_Store'];
+const ignoreFiles = [
+  'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bundle.cjs', '.DS_Store',
+  'nz-quasigeoid-2016.csv', 'nzgeoid2016.json',   // large geoid data (~275 MB)
+];
 const ignoreExtensions = [
   '.png', '.jpg', '.jpeg', '.gif', '.ico', '.svg', '.webp', '.avif', '.heic', '.bmp',
   '.pdf', '.zip', '.gz', '.tar', '.7z', '.rar', '.mp4', '.mov', '.webm', '.mp3', '.wav', '.ogg',

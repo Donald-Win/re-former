@@ -12,6 +12,15 @@
 
 export const CHANGELOGS = [
   {
+    version: '2.37.0',
+    changes: [
+      {
+        heading: 'New form: LV Service Box Commissioning Certificate',
+        detail: '220F028C is now available under Browse All Forms and for LV Distribution Network and Service Box work.',
+      },
+    ],
+  },
+  {
     version: '2.36.0',
     changes: [
       {
