@@ -22,26 +22,43 @@ import { getUserPrefs } from '../shared/userPrefs'
 // ── LOCK SCREEN ───────────────────────────────────────────────────────────────
 
 function LockScreen({ deviceId }) {
+  // Company and name are pre-filled from My Details when they have been set.
+  const [company, setCompany] = useState(() => getUserPrefs().contractor || '')
   const [name, setName] = useState(() => getUserPrefs().namePrint || '')
+  const [location, setLocation] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState(null) // null | { kind, seconds? }
 
+  const ready = company.trim() && name.trim() && location.trim()
+
   const send = async () => {
+    if (!ready || busy) return
     setBusy(true)
-    const r = await sendAccessRequest(name)
+    const r = await sendAccessRequest({ company, name, location })
     setBusy(false)
-    if (r.result === 'sent') setStatus({ kind: 'sent' })
-    else if (r.result === 'cooldown') setStatus({ kind: 'cooldown', seconds: r.seconds })
-    else if (r.result === 'offline') setStatus({ kind: 'offline' })
-    else setStatus({ kind: 'failed' })
+    setStatus(r.result === 'cooldown'
+      ? { kind: 'cooldown', seconds: r.seconds }
+      : { kind: r.result })
   }
 
   const statusText = {
     sent:     { color: '#166534', text: 'Request sent. You will be contacted once it has been reviewed.' },
     cooldown: { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
     offline:  { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
+    invalid:  { color: '#b91c1c', text: 'Please enter your company, name and location.' },
     failed:   { color: '#b91c1c', text: 'The request could not be sent. Please try again.' },
   }[status?.kind]
+
+  const field = {
+    width: '100%', padding: '11px 13px', borderRadius: 10,
+    border: '2px solid #ddd', fontSize: 16, fontFamily: 'inherit',
+    boxSizing: 'border-box', background: '#fafafa', color: '#222',
+  }
+  const label = {
+    display: 'block', fontSize: 12, fontWeight: 700, color: '#555',
+    marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em',
+  }
+  const block = { textAlign: 'left', marginBottom: '0.9rem' }
 
   return (
     <div style={{
@@ -69,9 +86,9 @@ function LockScreen({ deviceId }) {
           Access Restricted
         </h1>
 
-        <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.75rem', fontSize: '0.95rem' }}>
+        <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.5rem', fontSize: '0.95rem' }}>
           Your device isn't authorised to use re&#8209;former.
-          Send an access request below and it will be reviewed.
+          Enter your details below and send an access request.
         </p>
 
         {/* Device ID display */}
@@ -93,36 +110,52 @@ function LockScreen({ deviceId }) {
           </div>
         </div>
 
-        {/* Name for the request */}
-        <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: 12, fontWeight: 700, color: '#555',
-            marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em',
-          }}>
-            Your name
-          </label>
+        <div style={block}>
+          <label style={label}>Company</label>
+          <input
+            type="text"
+            value={company}
+            maxLength={100}
+            onChange={e => setCompany(e.target.value)}
+            placeholder="e.g. Acme Contracting"
+            style={field}
+          />
+        </div>
+
+        <div style={block}>
+          <label style={label}>Your name</label>
           <input
             type="text"
             value={name}
             maxLength={60}
             onChange={e => setName(e.target.value)}
-            placeholder="e.g. Nick Phone"
-            style={{
-              width: '100%', padding: '11px 13px', borderRadius: 10,
-              border: '2px solid #ddd', fontSize: 16, fontFamily: 'inherit',
-              boxSizing: 'border-box', background: '#fafafa', color: '#222',
-            }}
+            placeholder="e.g. Nick Smith"
+            style={field}
+          />
+        </div>
+
+        <div style={{ ...block, marginBottom: '1.1rem' }}>
+          <label style={label}>Your location</label>
+          <input
+            type="text"
+            value={location}
+            maxLength={100}
+            onChange={e => setLocation(e.target.value)}
+            placeholder="e.g. Hamilton depot"
+            style={field}
           />
         </div>
 
         <button
           onClick={send}
-          disabled={busy}
+          disabled={!ready || busy}
           style={{
-            width: '100%', background: busy ? '#a5b4fc' : '#4f46e5', color: 'white',
-            border: 'none', borderRadius: 12,
+            width: '100%',
+            background: !ready || busy ? '#a5b4fc' : '#4f46e5',
+            color: 'white', border: 'none', borderRadius: 12,
             padding: '0.875rem 1rem', fontWeight: 700, fontSize: '0.95rem',
-            cursor: busy ? 'default' : 'pointer', boxSizing: 'border-box', marginBottom: '0.75rem',
+            cursor: !ready || busy ? 'default' : 'pointer',
+            boxSizing: 'border-box', marginBottom: '0.75rem',
           }}
         >
           {busy ? 'Sending…' : 'Send Access Request'}
