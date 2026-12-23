@@ -16,15 +16,32 @@ import {
   addOnlineListener,
 } from './auth'
 import { isCacheExpired, MAX_OFFLINE_MS } from './authPolicy'
+import { sendAccessRequest } from './accessRequest'
+import { getUserPrefs } from '../shared/userPrefs'
 
 // ── LOCK SCREEN ───────────────────────────────────────────────────────────────
 
 function LockScreen({ deviceId }) {
-  const subject = encodeURIComponent('re-former Access Request')
-  const body = encodeURIComponent(
-    `Hi Donald,\n\nPlease grant me access to re-former.\n\nMy Device ID is: ${deviceId}\n\nThanks.`
-  )
-  const mailtoHref = `mailto:donald.c.win@gmail.com?subject=${subject}&body=${body}`
+  const [name, setName] = useState(() => getUserPrefs().namePrint || '')
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState(null) // null | { kind, seconds? }
+
+  const send = async () => {
+    setBusy(true)
+    const r = await sendAccessRequest(name)
+    setBusy(false)
+    if (r.result === 'sent') setStatus({ kind: 'sent' })
+    else if (r.result === 'cooldown') setStatus({ kind: 'cooldown', seconds: r.seconds })
+    else if (r.result === 'offline') setStatus({ kind: 'offline' })
+    else setStatus({ kind: 'failed' })
+  }
+
+  const statusText = {
+    sent:     { color: '#166534', text: 'Request sent. You will be contacted once it has been reviewed.' },
+    cooldown: { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
+    offline:  { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
+    failed:   { color: '#b91c1c', text: 'The request could not be sent. Please try again.' },
+  }[status?.kind]
 
   return (
     <div style={{
@@ -48,26 +65,17 @@ function LockScreen({ deviceId }) {
       }}>
         <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>🔐</div>
 
-        <h1 style={{
-          fontSize: '1.6rem', fontWeight: 900, color: '#111827',
-          margin: '0 0 0.75rem',
-        }}>
+        <h1 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#111827', margin: '0 0 0.75rem' }}>
           Access Restricted
         </h1>
 
-        <p style={{
-          color: '#6b7280', lineHeight: 1.6,
-          margin: '0 0 1.75rem', fontSize: '0.95rem',
-        }}>
+        <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.75rem', fontSize: '0.95rem' }}>
           Your device isn't authorised to use re&#8209;former.
-          Send your Device ID to Donald to request access.
+          Send an access request below and it will be reviewed.
         </p>
 
         {/* Device ID display */}
-        <div style={{
-          background: '#f3f4f6', borderRadius: 14,
-          padding: '1.25rem', marginBottom: '1.5rem',
-        }}>
+        <div style={{ background: '#f3f4f6', borderRadius: 14, padding: '1.25rem', marginBottom: '1.25rem' }}>
           <div style={{
             fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
             letterSpacing: '0.1em', color: '#9ca3af', marginBottom: 8,
@@ -83,23 +91,48 @@ function LockScreen({ deviceId }) {
           }}>
             {deviceId}
           </div>
-          <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 8 }}>
-            Tap the ID above to select it, then copy
-          </div>
         </div>
 
-        {/* Email button */}
-        <a
-          href={mailtoHref}
+        {/* Name for the request */}
+        <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+          <label style={{
+            display: 'block', fontSize: 12, fontWeight: 700, color: '#555',
+            marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em',
+          }}>
+            Your name
+          </label>
+          <input
+            type="text"
+            value={name}
+            maxLength={60}
+            onChange={e => setName(e.target.value)}
+            placeholder="e.g. Nick Phone"
+            style={{
+              width: '100%', padding: '11px 13px', borderRadius: 10,
+              border: '2px solid #ddd', fontSize: 16, fontFamily: 'inherit',
+              boxSizing: 'border-box', background: '#fafafa', color: '#222',
+            }}
+          />
+        </div>
+
+        <button
+          onClick={send}
+          disabled={busy}
           style={{
-            display: 'block', background: '#4f46e5', color: 'white',
-            textDecoration: 'none', borderRadius: 12,
+            width: '100%', background: busy ? '#a5b4fc' : '#4f46e5', color: 'white',
+            border: 'none', borderRadius: 12,
             padding: '0.875rem 1rem', fontWeight: 700, fontSize: '0.95rem',
-            marginBottom: '0.75rem', boxSizing: 'border-box',
+            cursor: busy ? 'default' : 'pointer', boxSizing: 'border-box', marginBottom: '0.75rem',
           }}
         >
-          ✉️ Email Access Request
-        </a>
+          {busy ? 'Sending…' : 'Send Access Request'}
+        </button>
+
+        {statusText && (
+          <div style={{ fontSize: 14, color: statusText.color, lineHeight: 1.5, marginBottom: '0.75rem' }}>
+            {statusText.text}
+          </div>
+        )}
 
         {/* Retry button */}
         <button
@@ -278,3 +311,4 @@ export function AuthGate({ children }) {
   if (status === 'verify')  return <VerifyScreen onCheck={verifyNow} checking={verifying} />
   return children
 }
+

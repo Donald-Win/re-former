@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Search, FileText, CheckCircle2, Circle, ExternalLink, Download,
-  ChevronDown, ChevronUp, List, Briefcase, X, Share2, PenLine, Settings } from 'lucide-react'
+  ChevronDown, ChevronUp, List, Briefcase, X, Share2, PenLine, Settings, MessageSquare } from 'lucide-react'
 
 import PoleRecordWizard from './wizards/PoleWizard'
 import TransformerWizardApp from './wizards/TransformerWizard'
@@ -25,8 +25,10 @@ import { CHANGELOGS } from './changelog'
 import { PdfCanvasPreview } from './shared/PdfCanvasPreview'
 import { setAppVersion, reportError, describeError } from './shared/errorLog'
 import { CopyDiagnosticsButton } from './shared/CopyDiagnosticsButton'
+import { FeedbackSheet } from './shared/FeedbackSheet'
+import { flushFeedbackQueue } from './shared/feedbackSend'
 
-const APP_VERSION = '2.37.0'
+const APP_VERSION = '2.39.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -414,6 +416,15 @@ const AsBuiltFormSelector = () => {
 
   const [activeWizard, setActiveWizard] = useState(null)
   const [showSettings, setShowSettings] = useState(false)
+  const [showFeedback, setShowFeedback] = useState(false)
+
+  // Send any queued feedback when the app opens, and again when signal returns.
+  useEffect(() => {
+    flushFeedbackQueue()
+    const onOnline = () => flushFeedbackQueue()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
 
   const [settingsReady, setSettingsReady] = useState(() => {
     const prefs = getUserPrefs()
@@ -749,6 +760,17 @@ const AsBuiltFormSelector = () => {
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Don's Field Forms</h1>
               <p className="text-sm text-gray-600 mt-1">Select forms by work type or browse all available forms</p>
             </div>
+            <button
+              onClick={() => setShowFeedback(true)}
+              title="Report a bug or request a feature"
+              style={{
+                background: '#eef2ff', border: '2px solid #c7d2fe', borderRadius: 10,
+                padding: '8px 10px', cursor: 'pointer', display: 'flex',
+                alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}
+            >
+              <MessageSquare size={22} color="#4f46e5" />
+            </button>
             <button
               onClick={() => setShowSettings(true)}
               title="My Details"
@@ -1159,6 +1181,7 @@ const AsBuiltFormSelector = () => {
 
       {/* ── User Settings ─────────────────────────────────────────────────── */}
       {showSettings && <UserSettings onClose={handleSettingsClose} />}
+      {showFeedback && <FeedbackSheet onClose={() => setShowFeedback(false)} />}
 
       {/* ── Changelog Modal ───────────────────────────────────────────────── */}
       {changelogQueue.length > 0 && changelogQueue[changelogIdx] && (() => {
