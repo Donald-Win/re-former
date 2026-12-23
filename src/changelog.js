@@ -12,6 +12,24 @@
 
 export const CHANGELOGS = [
   {
+    version: '2.39.0',
+    changes: [
+      {
+        heading: 'Request access from the lock screen',
+        detail: 'A locked-out device can send an access request straight from the app. No email app needed.',
+      },
+    ],
+  },
+  {
+    version: '2.38.0',
+    changes: [
+      {
+        heading: 'Report a bug or request a feature',
+        detail: 'Use the speech-bubble button in the header. Reports send in the background and wait for signal if needed.',
+      },
+    ],
+  },
+  {
     version: '2.37.0',
     changes: [
       {
@@ -536,3 +554,4 @@ export const CHANGELOGS = [
     ],
   },
 ]
+
