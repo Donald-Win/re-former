@@ -42,7 +42,7 @@ function LockScreen({ deviceId }) {
   }
 
   const statusText = {
-    sent:     { color: '#166534', text: 'Request sent. You will be contacted once it has been reviewed.' },
+    sent:     { color: '#166534', text: 'Request sent. Access is approved by an administrator, so this can take a while. Tap Check Again to see whether it has been approved.' },
     cooldown: { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
     offline:  { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
     invalid:  { color: '#b91c1c', text: 'Please enter your company, name and location.' },
@@ -87,8 +87,9 @@ function LockScreen({ deviceId }) {
         </h1>
 
         <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.5rem', fontSize: '0.95rem' }}>
-          Your device isn't authorised to use re&#8209;former.
-          Enter your details below and send an access request.
+          This device isn't authorised to use re&#8209;former.
+          Each device needs its own approval, so access on another phone doesn't apply here.
+          Enter your details below to request access for this device.
         </p>
 
         {/* Device ID display */}
