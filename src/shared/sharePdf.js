@@ -7,9 +7,10 @@
  *   1. Try the native share sheet with the PDF as a file.
  *   2. If that fails for any reason other than the user cancelling, open the
  *      PDF in a new tab so it can be printed or saved.
- *   3. onSuccess (which clears the autosave draft) runs after the share sheet
- *      or new-tab attempt, as it always has. A blocked new tab is logged, so
- *      check the error log if a PDF seems to have gone missing.
+ *   3. onSuccess (which clears the autosave draft) runs only once the PDF has
+ *      actually been delivered: the share sheet completed, or a new tab was
+ *      opened. If neither worked, onSuccess is NOT called, so the tech keeps
+ *      their draft and can try again.
  *
  * Error reporting
  * ───────────────
@@ -118,15 +119,17 @@ export async function sharePdf(pdfBytes, filename, blobUrl, onSuccess) {
     const opened = window.open(getUrl(), '_blank')
     if (!opened) {
       // Popups are blocked, or the app is running as a home-screen app that
-      // has no tab to open. The tech still has the PDF in the preview.
+      // has no tab to open. The PDF was NOT delivered, so the draft is kept
+      // and the tech can try again from the preview.
       reportError('share', new Error(
         'the PDF could not be opened in a new tab (pop-up blocked, or the app is running from the home screen with no browser tab)',
       ), { step: 'window.open', filename, standalone: getEnvironment().standalone })
-      log.push('window.open returned null — new tab was not opened')
-    } else {
-      log.push('window.open succeeded')
+      log.push('window.open returned null — new tab was not opened, draft kept')
+      showDebug(log)
+      return
     }
 
+    log.push('window.open succeeded')
     onSuccess?.()
     showDebug(log)
   } finally {

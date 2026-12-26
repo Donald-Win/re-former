@@ -28,7 +28,7 @@ import { CopyDiagnosticsButton } from './shared/CopyDiagnosticsButton'
 import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 
-const APP_VERSION = '2.39.0'
+const APP_VERSION = '2.39.1'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────

@@ -11,6 +11,27 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
+    {
+    version: '2.39.1',
+    changes: [
+      {
+        heading: 'Fewer lost entries',
+        detail: 'Typing is no longer overwritten on slower iPads, and unsaved progress is saved when the app goes to the background.',
+      },
+      {
+        heading: 'Safer discard',
+        detail: 'Start Fresh asks before deleting unsaved progress.',
+      },
+      {
+        heading: 'Draft kept if sharing fails',
+        detail: 'Your draft is kept if the PDF could not be shared or opened in a new tab.',
+      },
+      {
+        heading: 'Faster sign-in check',
+        detail: 'The access check gives up after 8 seconds on a weak signal instead of waiting indefinitely.',
+      },
+    ],
+  },
   {
     version: '2.39.0',
     changes: [

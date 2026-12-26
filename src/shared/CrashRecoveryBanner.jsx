@@ -10,6 +10,9 @@
  * that hook hands back and forwards taps to its restore()/discard()
  * callbacks. Renders nothing once dismissed either way.
  *
+ * Discarding asks for confirmation first, because it permanently deletes
+ * the unsaved progress.
+ *
  * Usage (see any wizard for a live example):
  *   const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos })
  *   ...
@@ -27,6 +30,12 @@ export function CrashRecoveryBanner({ recovery, accent = APP_ACCENT }) {
     recovery.step > 0 && `Step ${recovery.step + 1}`,
     photoCount > 0 && `${photoCount} photo${photoCount !== 1 ? 's' : ''}`,
   ].filter(Boolean).join(' · ')
+
+  const handleDiscard = () => {
+    if (window.confirm('Delete this unsaved progress? It cannot be recovered.')) {
+      recovery.discard()
+    }
+  }
 
   return (
     <>
@@ -60,7 +69,7 @@ export function CrashRecoveryBanner({ recovery, accent = APP_ACCENT }) {
 
         <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
           <button
-            onClick={recovery.discard}
+            onClick={handleDiscard}
             style={{
               flex: 1, padding: '12px 0', borderRadius: 12,
               border: '1.5px solid #e5e7eb', background: '#fff', color: '#6b7280',

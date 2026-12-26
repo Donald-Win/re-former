@@ -21,6 +21,12 @@ const DEVICE_ID_KEY  = 'dcw-device-id'
 const AUTH_CACHE_KEY = 're-former-auth-cache'
 const CHECK_COOLDOWN = 120_000  // 2 minutes — minimum gap between visibility/online checks
 
+// How long one access check may take before it is abandoned. On a weak
+// signal the browser can otherwise leave the request open for a very long
+// time, which kept the "Checking access…" screen up with no way out.
+// An abandoned check is treated like any network error.
+const CHECK_TIMEOUT_MS = 8_000
+
 let _lastCheckedAt = 0  // timestamp of most recent check attempt (success OR failure)
 
 // ── DEVICE ID ─────────────────────────────────────────────────────────────────
@@ -105,20 +111,24 @@ export function getCachedResult() {
 /**
  * Check device access against the Cloudflare Worker.
  *
- * Bug fix: _lastCheckedAt is now updated in a finally block so the cooldown
- * window applies after ANY attempt — success, server error, or network failure.
- * Previously it was only set on a successful response, meaning a transient
- * network error would not advance the cooldown clock, allowing rapid hammering
- * of the auth endpoint when the device came back online with a flaky signal.
+ * The request is abandoned after CHECK_TIMEOUT_MS. The abort surfaces as an
+ * ordinary error, so callers (AuthGate, recheck) handle it exactly like any
+ * other network failure: keep the current state or fall back to the cache.
+ *
+ * _lastCheckedAt is updated in a finally block, so the cooldown window applies
+ * after ANY attempt — success, server error, timeout or network failure.
  */
 export async function checkAccessOnline() {
   const deviceId = getDeviceId()
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS)
   try {
     const res = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ deviceId, app: APP_ID }),
       cache: 'no-store',
+      signal: controller.signal,
     })
     if (!res.ok) throw new Error(`Worker responded ${res.status}`)
     // validateCheckResult throws on a malformed reply or the Worker's
@@ -129,6 +139,7 @@ export async function checkAccessOnline() {
     cacheResult(result)
     return result
   } finally {
+    clearTimeout(timer)
     // Always record the attempt time, regardless of outcome, so that
     // addVisibilityListener / addOnlineListener respect the cooldown
     // even when the network is unreliable.
@@ -162,7 +173,7 @@ async function recheck(minGapMs) {
   try {
     const result = await checkAccessOnline()
     if (!result.allowed) _onRevoked(getDeviceId())
-  } catch { /* network error / service hiccup — keep the current state */ }
+  } catch { /* network error / timeout / service hiccup — keep the current state */ }
 }
 
 /**
@@ -208,5 +219,3 @@ if (import.meta.env.DEV) window.__reformerAuth = {
     console.log('[re-former auth] Device ID and cache cleared. Reload to generate new ID.')
   },
 }
-
-
