@@ -12,65 +12,100 @@ export const wLbl = {
 }
 
 // ── Input latency mitigation (v2.20.3) ────────────────────────────────────
-// WF/WTA used to call `set()` (the wizard's setD) on every single keystroke,
-// which replaces the entire top-level form-state object and re-renders the
-// whole current step for every character typed — noticeable lag on the
-// longer text fields (comments, work descriptions) on slower tablets.
-//
-// Both components now keep the value the person SEES in local state, so
-// typing always feels instant and only re-renders this one input. The
-// upstream `set()` call (which triggers the big wizard-level re-render) is
-// debounced by TEXT_DEBOUNCE_MS, and flushed immediately on blur so nothing
-// is lost if the person taps Next/Back, opens a modal, or moves to another
-// field right away — those all blur the current input first.
-//
-// Flush (not discard) a pending debounce on unmount (v2.20.4)
-// ──────────────────────────────────────────────────────────────
-// If this input unmounts WHILE a debounced write is still pending — e.g. a
-// step change fires from something other than blurring this field, such as
-// the dev-fill tool replacing wizard state, or a programmatic step jump —
-// the pending edit used to be silently discarded: the cleanup only cleared
-// the timer, it never committed the value. latestValueRef/setRef track the
-// most recent local value and `set` across renders (the unmount effect
-// itself only runs once, so without these refs it would only ever see the
-// value/set from the FIRST render), so the cleanup can flush the true
-// latest edit up to the wizard's state instead of dropping it.
+// Typing updates local state straight away, so only this one input re-renders
+// per keystroke. The wizard-level set() call (which re-renders the whole step)
+// is debounced by TEXT_DEBOUNCE_MS and flushed on blur.
 const TEXT_DEBOUNCE_MS = 250
+
+// ── Shared text-field state (v2.39.1) ─────────────────────────────────────
+// Used by both WF and WTA.
+//
+// Two fixes live here:
+//
+// 1. Echo guard. When the debounced write reaches the wizard, the value comes
+//    back down as the `v` prop. Earlier versions copied every change of `v`
+//    into local state, so on a slow device a value that was already out of
+//    date could overwrite characters typed after the write was sent. Now the
+//    prop is only copied in when it differs from the last value this field
+//    sent, which means it came from outside (draft restore, GPS autofill,
+//    dev fill). An outside change also cancels any pending write, so a stale
+//    edit can't overwrite it later.
+//
+// 2. Save when hidden. A pending edit is written immediately when the app
+//    goes to the background, or the page is hidden, or the field unmounts.
+//    Before, a 250ms timer that had not fired yet was lost if iOS suspended
+//    the app.
+function useTextField(v, set) {
+  const [localValue, setLocalValue] = useState(v || '')
+  const debounceRef = useRef(null)
+  const latestRef   = useRef(v || '')  // what the field currently shows
+  const lastSentRef = useRef(v || '')  // what this field last sent to the wizard
+  const setRef      = useRef(set)
+
+  useEffect(() => { setRef.current = set }, [set])
+
+  // Outside changes only (see note 1 above).
+  useEffect(() => {
+    const incoming = v || ''
+    if (incoming === lastSentRef.current) return
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current)
+      debounceRef.current = null
+    }
+    lastSentRef.current = incoming
+    latestRef.current = incoming
+    setLocalValue(incoming)
+  }, [v])
+
+  // Send the latest value to the wizard now and cancel the pending timer.
+  const commitNow = () => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current)
+      debounceRef.current = null
+    }
+    lastSentRef.current = latestRef.current
+    setRef.current(latestRef.current)
+  }
+
+  // Only sends when a write is actually pending.
+  const flushIfPending = () => {
+    if (debounceRef.current) commitNow()
+  }
+
+  const onChangeValue = next => {
+    latestRef.current = next
+    setLocalValue(next)
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => {
+      debounceRef.current = null
+      lastSentRef.current = next
+      setRef.current(next)
+    }, TEXT_DEBOUNCE_MS)
+  }
+
+  // Note 2: save pending text when the app is hidden or this field unmounts.
+  // The handlers use only refs, so attaching them once on mount is safe.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushIfPending()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', flushIfPending)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', flushIfPending)
+      flushIfPending()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return { localValue, onChangeValue, commitNow }
+}
 
 export function WF({ label, v, set, type = 'text', ph, accent = APP_ACCENT }) {
   const [focused, setFocused] = useState(false)
   const isNumeric = type === 'number'
-
-  const [localValue, setLocalValue] = useState(v || '')
-  const debounceRef = useRef(null)
-
-  // Stay in sync with value changes that come from OUTSIDE this input —
-  // draft/crash-recovery restore, GPS autofill, dev-fill, etc. Harmless if
-  // it also fires right after our own debounced write lands, since setting
-  // state to its own value is a no-op re-render.
-  useEffect(() => { setLocalValue(v || '') }, [v])
-
-  // Always-current refs so the unmount cleanup (which only runs once, with
-  // a closure fixed at mount) can flush the LATEST value/set rather than
-  // whatever they were on the first render.
-  const latestValueRef = useRef(localValue)
-  const setRef = useRef(set)
-  useEffect(() => { latestValueRef.current = localValue }, [localValue])
-  useEffect(() => { setRef.current = set }, [set])
-
-  // Flush any pending debounced edit on unmount instead of discarding it.
-  useEffect(() => () => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current)
-      debounceRef.current = null
-      setRef.current(latestValueRef.current)
-    }
-  }, [])
-
-  const commitNow = (val) => {
-    if (debounceRef.current) { clearTimeout(debounceRef.current); debounceRef.current = null }
-    set(val)
-  }
+  const { localValue, onChangeValue, commitNow } = useTextField(v, set)
 
   return (
     <div style={{ marginBottom: 12 }}>
@@ -84,14 +119,11 @@ export function WF({ label, v, set, type = 'text', ph, accent = APP_ACCENT }) {
           const raw = e.target.value
           // Strip non-digits on desktop for numeric fields.
           // Mobile keyboards are already constrained via inputMode/pattern.
-          const next = isNumeric ? raw.replace(/[^0-9]/g, '') : raw
-          setLocalValue(next)
-          if (debounceRef.current) clearTimeout(debounceRef.current)
-          debounceRef.current = setTimeout(() => { debounceRef.current = null; set(next) }, TEXT_DEBOUNCE_MS)
+          onChangeValue(isNumeric ? raw.replace(/[^0-9]/g, '') : raw)
         }}
         placeholder={ph}
         onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); commitNow(localValue) }}
+        onBlur={() => { setFocused(false); commitNow() }}
         style={{
           ...wInp,
           borderColor: focused ? accent : localValue ? accent : '#ddd',
@@ -103,47 +135,16 @@ export function WF({ label, v, set, type = 'text', ph, accent = APP_ACCENT }) {
 
 export function WTA({ label, v, set, rows = 3, ph, accent = APP_ACCENT }) {
   const [focused, setFocused] = useState(false)
-
-  const [localValue, setLocalValue] = useState(v || '')
-  const debounceRef = useRef(null)
-
-  useEffect(() => { setLocalValue(v || '') }, [v])
-
-  // Always-current refs so the unmount cleanup (which only runs once, with
-  // a closure fixed at mount) can flush the LATEST value/set rather than
-  // whatever they were on the first render.
-  const latestValueRef = useRef(localValue)
-  const setRef = useRef(set)
-  useEffect(() => { latestValueRef.current = localValue }, [localValue])
-  useEffect(() => { setRef.current = set }, [set])
-
-  // Flush any pending debounced edit on unmount instead of discarding it.
-  useEffect(() => () => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current)
-      debounceRef.current = null
-      setRef.current(latestValueRef.current)
-    }
-  }, [])
-
-  const commitNow = (val) => {
-    if (debounceRef.current) { clearTimeout(debounceRef.current); debounceRef.current = null }
-    set(val)
-  }
+  const { localValue, onChangeValue, commitNow } = useTextField(v, set)
 
   return (
     <div style={{ marginBottom: 12 }}>
       {label && <label style={{ ...wLbl, color: accent !== APP_ACCENT ? accent : wLbl.color }}>{label}</label>}
       <textarea value={localValue}
-        onChange={e => {
-          const next = e.target.value
-          setLocalValue(next)
-          if (debounceRef.current) clearTimeout(debounceRef.current)
-          debounceRef.current = setTimeout(() => { debounceRef.current = null; set(next) }, TEXT_DEBOUNCE_MS)
-        }}
+        onChange={e => onChangeValue(e.target.value)}
         rows={rows} placeholder={ph}
         onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); commitNow(localValue) }}
+        onBlur={() => { setFocused(false); commitNow() }}
         style={{
           ...wInp,
           height: 'auto', resize: 'vertical',
