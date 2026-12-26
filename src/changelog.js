@@ -11,7 +11,16 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
-    {
+      {
+    version: '2.40.0',
+    changes: [
+      {
+        heading: 'Notices from the team',
+        detail: 'Important updates, such as planned maintenance, appear once in the app. Tap Got it to dismiss.',
+      },
+    ],
+  },
+  {
     version: '2.39.1',
     changes: [
       {

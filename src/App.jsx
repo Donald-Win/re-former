@@ -27,8 +27,9 @@ import { setAppVersion, reportError, describeError } from './shared/errorLog'
 import { CopyDiagnosticsButton } from './shared/CopyDiagnosticsButton'
 import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
+import { AnnouncementModal } from './shared/AnnouncementModal'
 
-const APP_VERSION = '2.39.1'
+const APP_VERSION = '2.40.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -1183,6 +1184,9 @@ const AsBuiltFormSelector = () => {
       {showSettings && <UserSettings onClose={handleSettingsClose} />}
       {showFeedback && <FeedbackSheet onClose={() => setShowFeedback(false)} />}
 
+      {/* ── Announcement (live notice from the admin page, shown once per device) ── */}
+      <AnnouncementModal />
+
       {/* ── Changelog Modal ───────────────────────────────────────────────── */}
       {changelogQueue.length > 0 && changelogQueue[changelogIdx] && (() => {
         const batch   = changelogQueue[changelogIdx]
@@ -1431,5 +1435,3 @@ function App() {
 }
 
 export default App
-
-
