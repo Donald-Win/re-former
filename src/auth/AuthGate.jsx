@@ -15,7 +15,7 @@ import {
   addVisibilityListener,
   addOnlineListener,
 } from './auth'
-import { isCacheExpired, MAX_OFFLINE_MS } from './authPolicy'
+import { isCacheExpired, offlineWindowMs } from './authPolicy'
 import { sendAccessRequest } from './accessRequest'
 import { getUserPrefs } from '../shared/userPrefs'
 
@@ -188,10 +188,10 @@ function LockScreen({ deviceId }) {
 
 // ── VERIFY SCREEN ─────────────────────────────────────────────────────────────
 // Shown when a device that WAS allowed hasn't been able to confirm that for
-// longer than MAX_OFFLINE_MS. Not a block — one successful connection clears it.
+// longer than its offline window. Not a block — one successful connection clears it.
 
 function VerifyScreen({ onCheck, checking }) {
-  const days = Math.round(MAX_OFFLINE_MS / 86_400_000)
+  const days = Math.round(offlineWindowMs(getCachedResult()) / 86_400_000)
   return (
     <div style={{
       minHeight: '100dvh',
@@ -293,7 +293,7 @@ export function AuthGate({ children }) {
     addOnlineListener()
 
     const cached  = getCachedResult()
-    const expired = isCacheExpired(cached) // "allowed" but not verified for > MAX_OFFLINE_MS
+    const expired = isCacheExpired(cached) // "allowed" but not verified within its offline window
 
     if (navigator.onLine) {
       // Show the cached result immediately while the live check runs, to
@@ -345,4 +345,5 @@ export function AuthGate({ children }) {
   if (status === 'verify')  return <VerifyScreen onCheck={verifyNow} checking={verifying} />
   return children
 }
+
 

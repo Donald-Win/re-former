@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
+<<<<<<< HEAD
 import { isCacheExpired, validateCheckResult, MAX_OFFLINE_MS } from './authPolicy'
+=======
+import { isCacheExpired, validateCheckResult } from './authPolicy'
+>>>>>>> dev
 
 const NOW = 1_800_000_000_000
 const DAY = 24 * 60 * 60 * 1000
@@ -8,11 +12,23 @@ describe('isCacheExpired', () => {
   it('is false for a recent allowed result', () => {
     expect(isCacheExpired({ allowed: true, cachedAt: NOW - 2 * DAY }, NOW)).toBe(false)
   })
+<<<<<<< HEAD
   it('is true once an allowed result is older than 7 days', () => {
     expect(isCacheExpired({ allowed: true, cachedAt: NOW - 7 * DAY - 1 }, NOW)).toBe(true)
   })
   it('is false exactly at the limit', () => {
     expect(isCacheExpired({ allowed: true, cachedAt: NOW - MAX_OFFLINE_MS }, NOW)).toBe(false)
+=======
+  it('is true once an allowed result is older than the 10-day default window', () => {
+    expect(isCacheExpired({ allowed: true, cachedAt: NOW - 10 * DAY - 1 }, NOW)).toBe(true)
+  })
+  it('is false exactly at the 10-day default limit', () => {
+    expect(isCacheExpired({ allowed: true, cachedAt: NOW - 10 * DAY }, NOW)).toBe(false)
+  })
+  it('uses the window the Worker sent, not the default', () => {
+    expect(isCacheExpired({ allowed: true, offlineGraceDays: 3, cachedAt: NOW - 3 * DAY - 1 }, NOW)).toBe(true)
+    expect(isCacheExpired({ allowed: true, offlineGraceDays: 3, cachedAt: NOW - 2 * DAY }, NOW)).toBe(false)
+>>>>>>> dev
   })
   it('never expires a cached denial', () => {
     expect(isCacheExpired({ allowed: false, cachedAt: NOW - 30 * DAY }, NOW)).toBe(false)
@@ -45,3 +61,7 @@ describe('validateCheckResult', () => {
     expect(() => validateCheckResult({ allowed: 'yes' })).toThrow()
   })
 })
+<<<<<<< HEAD
+=======
+
+>>>>>>> dev

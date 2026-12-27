@@ -5,25 +5,42 @@
  * plain Node (auth.js touches `window` at import time and can't be).
  */
 
-// How long a cached "allowed" answer is trusted with no successful live
-// check. Past this the app asks the tech to connect once to re-verify
-// (rather than showing the Access Restricted screen — they haven't been
-// blocked, we just haven't been able to confirm they still aren't).
-export const MAX_OFFLINE_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// The offline window used when the Worker does not send a usable
+// offlineGraceDays. This is the one named fallback.
+export const DEFAULT_OFFLINE_GRACE_DAYS = 10
 
 // Minimum gap between live checks triggered by opening a form.
 export const WIZARD_CHECK_MIN_GAP_MS = 5 * 60 * 1000 // 5 minutes
 
 /**
- * True when a cached result is an "allowed" one that has outlived
- * MAX_OFFLINE_MS. A cached denial never lapses (it stays denied until a
- * live check says otherwise), and a missing cache is not "expired" — the
- * caller handles the no-cache case separately.
+ * A whole number of days from 1 to 60 is kept. Anything else becomes the
+ * fallback, so a bad or missing value from the Worker cannot stretch or
+ * remove the window.
+ */
+export function normaliseGraceDays(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 60
+    ? value
+    : DEFAULT_OFFLINE_GRACE_DAYS
+}
+
+/** How long a cached "allowed" result is trusted offline, in ms. */
+export function offlineWindowMs(cached) {
+  return normaliseGraceDays(cached?.offlineGraceDays) * DAY_MS
+}
+
+/**
+ * True when a cached result is an "allowed" one that has outlived its
+ * offline window (the Worker's offlineGraceDays, or the fallback). A cached
+ * denial never lapses (it stays denied until a live check says otherwise),
+ * and a missing cache is not "expired" — the caller handles the no-cache
+ * case separately.
  *
  * `cachedAt` is refreshed by every successful live check (see auth.js), so
  * in effect this measures "time since this device was last verified".
  */
-export function isCacheExpired(cached, now = Date.now(), maxAgeMs = MAX_OFFLINE_MS) {
+export function isCacheExpired(cached, now = Date.now(), maxAgeMs = offlineWindowMs(cached)) {
   if (!cached || !cached.allowed) return false
   const at = Number(cached.cachedAt)
   if (!Number.isFinite(at) || at <= 0) return true
@@ -48,3 +65,4 @@ export function validateCheckResult(result) {
   }
   return result
 }
+
