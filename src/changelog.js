@@ -11,6 +11,15 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
+  {
+    version: '2.40.1',
+    changes: [
+      {
+        heading: 'Long error reports marked',
+        detail: 'Error reports too long to send in full are shortened and marked as truncated.',
+      },
+    ],
+  },
       {
     version: '2.40.0',
     changes: [
@@ -584,4 +593,5 @@ export const CHANGELOGS = [
     ],
   },
 ]
+
 

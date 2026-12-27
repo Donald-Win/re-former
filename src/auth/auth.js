@@ -8,7 +8,7 @@
  *   import { getDeviceId, checkAccessOnline, ... } from './auth'
  */
 
-import { validateCheckResult, WIZARD_CHECK_MIN_GAP_MS } from './authPolicy'
+import { validateCheckResult, normaliseGraceDays, WIZARD_CHECK_MIN_GAP_MS } from './authPolicy'
 
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 // Replace with your actual Cloudflare Worker URL after deployment.
@@ -92,6 +92,7 @@ function cacheResult(result) {
   try {
     localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify({
       ...result,
+      offlineGraceDays: normaliseGraceDays(result.offlineGraceDays),
       cachedAt: Date.now(),
     }))
   } catch { /* storage full — not critical */ }
@@ -219,3 +220,4 @@ if (import.meta.env.DEV) window.__reformerAuth = {
     console.log('[re-former auth] Device ID and cache cleared. Reload to generate new ID.')
   },
 }
+
