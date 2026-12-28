@@ -52,7 +52,7 @@ export function isCacheExpired(cached, now = Date.now(), maxAgeMs = offlineWindo
  * Anything that isn't a definite allow/deny must NOT be cached or acted on
  * — it is treated exactly like a network error (keep the previous state).
  *
- * In particular the Worker answers `reason: 'kv_unavailable'` (HTTP 200,
+ * In particular the Worker answers `reason: 'kv_unavailable'` (HTTP 503,
  * allowed:false) when its storage has a sustained problem. That is "I don't
  * know", not "blocked", so it must never reach the lock screen or the cache.
  */
@@ -65,4 +65,5 @@ export function validateCheckResult(result) {
   }
   return result
 }
+
 

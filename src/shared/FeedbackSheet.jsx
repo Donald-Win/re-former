@@ -38,7 +38,7 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
     setBusy(false)
 
     if (result === 'sent') {
-      setMessage({ text: 'Thanks, your report has been sent.', tone: 'ok' })
+      setMessage({ text: 'Thanks, your feedback has been sent.', tone: 'ok' })
       setTitle('')
       setDescription('')
       flushFeedbackQueue() // clear any backlog while we're online
@@ -160,3 +160,4 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
     </>
   )
 }
+

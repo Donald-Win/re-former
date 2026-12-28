@@ -5,7 +5,7 @@
  * The endpoint is public and needs no device ID, so nothing about the device
  * is sent. Every failure returns null, so a missing notice never blocks the app.
  */
-import { WORKER_URL } from '../auth/auth'
+import { WORKER_URL, APP_ID } from '../auth/auth'
 
 const DISMISS_KEY = 're-former-announcement-dismissed'
 const TIMEOUT_MS = 6000
@@ -18,7 +18,7 @@ export async function fetchAnnouncement() {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
-    const res = await fetch(WORKER_URL + '/announcement', {
+    const res = await fetch(WORKER_URL + '/announcement?app=' + APP_ID, {
       cache: 'no-store',
       signal: controller.signal,
     })
@@ -56,3 +56,4 @@ export function dismissAnnouncement(id) {
     // Storage is full or unavailable. The notice may show again next time, which is harmless.
   }
 }
+

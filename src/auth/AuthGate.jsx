@@ -44,7 +44,7 @@ function AccessRequestForm() {
   }
 
   const statusText = {
-    sent:        { color: '#166534', text: 'Request sent. Access is approved by an administrator, so this can take a while. Tap Check Again to see whether it has been approved.' },
+    sent:        { color: '#166534', text: 'Request Sent - If approved, access will be granted automatically.' },
     cooldown:    { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
     offline:     { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
     invalid:     { color: '#b91c1c', text: 'Please enter your company, name and location.' },
@@ -385,3 +385,4 @@ export function AuthGate({ children }) {
   if (status === 'verify')  return <VerifyScreen deviceId={deviceId} onCheck={verifyNow} checking={verifying} />
   return children
 }
+
