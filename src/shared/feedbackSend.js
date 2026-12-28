@@ -4,7 +4,11 @@ import { loadQueue, saveQueue } from './feedbackPayload'
 
 let flushing = false
 
-// Returns 'sent' | 'retry' (keep it and try later) | 'drop' (retrying won't help).
+// Returns:
+//   'sent'      — accepted
+//   'retry'     — keep it and try later (offline, 429, 5xx)
+//   'forbidden' — this device is not authorised; drop it (403)
+//   'drop'      — malformed or too large; retrying will not help (400, 413)
 export async function postFeedback(payload) {
   try {
     const res = await fetch(WORKER_URL + '/feedback', {
@@ -14,14 +18,16 @@ export async function postFeedback(payload) {
     })
     if (res.ok) return 'sent'
     if (res.status >= 500 || res.status === 429) return 'retry'
-    return 'drop' // 400 malformed, 403 not authorised
+    if (res.status === 403) return 'forbidden'
+    return 'drop' // 400 malformed, 413 too large
   } catch {
     return 'retry' // offline or network error
   }
 }
 
 // Sends queued reports in order. Stops at the first retry, so an offline
-// device doesn't keep hitting the Worker.
+// device doesn't keep hitting the Worker. Anything else is removed from the
+// queue, whether it was sent, forbidden or malformed.
 export async function flushFeedbackQueue() {
   if (flushing) return
   flushing = true

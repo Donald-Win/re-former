@@ -49,10 +49,13 @@ function readIdFromCookie() {
   return match ? decodeURIComponent(match[1]) : null
 }
 
-// Write device ID to a 10-year cookie (backup store)
+// Write device ID to a 10-year cookie (backup store). The Secure flag is only
+// added on HTTPS: browsers refuse Secure cookies on plain HTTP, which would
+// otherwise silently drop the backup copy during local development.
 function writeIdToCookie(id) {
   const expires = new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000).toUTCString()
-  document.cookie = `dcw-device-id=${encodeURIComponent(id)};expires=${expires};path=/;SameSite=Strict;Secure`
+  const secure = location.protocol === 'https:' ? ';Secure' : ''
+  document.cookie = `dcw-device-id=${encodeURIComponent(id)};expires=${expires};path=/;SameSite=Strict${secure}`
 }
 
 export function getDeviceId() {
@@ -157,7 +160,8 @@ export async function checkAccessOnline() {
 // The last three are throttled by a minimum gap since the previous attempt
 // so rapid app-switching can't hammer the Worker. A single module-level
 // callback, set by AuthGate, is invoked when any of them finds the device
-// blocked.
+// blocked. It receives the device ID and the full check result, so the gate
+// can tell an invalid ID apart from a plain denial.
 
 let _onRevoked        = null
 let _listeningOnline  = false
@@ -173,7 +177,7 @@ async function recheck(minGapMs) {
   if (Date.now() - _lastCheckedAt < minGapMs) return
   try {
     const result = await checkAccessOnline()
-    if (!result.allowed) _onRevoked(getDeviceId())
+    if (!result.allowed) _onRevoked(getDeviceId(), result)
   } catch { /* network error / timeout / service hiccup — keep the current state */ }
 }
 
@@ -220,4 +224,3 @@ if (import.meta.env.DEV) window.__reformerAuth = {
     console.log('[re-former auth] Device ID and cache cleared. Reload to generate new ID.')
   },
 }
-

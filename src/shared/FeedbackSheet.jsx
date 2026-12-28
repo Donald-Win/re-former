@@ -6,13 +6,18 @@ import { getUserPrefs } from './userPrefs'
 import { buildPayload, enqueue, LIMITS } from './feedbackPayload'
 import { postFeedback, flushFeedbackQueue, buildDiagnostics } from './feedbackSend'
 
+const TONE = {
+  ok:    '#166534',
+  error: '#b91c1c',
+}
+
 export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
   const [type, setType] = useState('bug')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [includeDiag, setIncludeDiag] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState({ text: '', tone: 'ok' })
 
   const pickType = t => {
     setType(t)
@@ -33,17 +38,19 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
     setBusy(false)
 
     if (result === 'sent') {
-      setMessage('Thanks, your report has been sent.')
+      setMessage({ text: 'Thanks, your report has been sent.', tone: 'ok' })
       setTitle('')
       setDescription('')
       flushFeedbackQueue() // clear any backlog while we're online
     } else if (result === 'retry') {
       enqueue(payload)
-      setMessage("Saved. It will be sent when you're back online.")
+      setMessage({ text: 'Saved. It will be sent when this device is back online.', tone: 'ok' })
       setTitle('')
       setDescription('')
+    } else if (result === 'forbidden') {
+      setMessage({ text: 'This device is not authorised to send feedback.', tone: 'error' })
     } else {
-      setMessage('This report could not be sent.')
+      setMessage({ text: 'Could not send that report. Please check it and try again.', tone: 'error' })
     }
   }
 
@@ -143,9 +150,9 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
             <Send size={18} /> {busy ? 'Sending…' : 'Send'}
           </button>
 
-          {message && (
-            <div style={{ marginTop: 12, fontSize: 14, color: '#166534', textAlign: 'center' }}>
-              {message}
+          {message.text && (
+            <div style={{ marginTop: 12, fontSize: 14, color: TONE[message.tone], textAlign: 'center' }}>
+              {message.text}
             </div>
           )}
         </div>

@@ -11,6 +11,15 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
+    {
+    version: '2.40.2',
+    changes: [
+      {
+        heading: 'Clearer access messages',
+        detail: 'Blocked devices with an invalid Access ID now see a specific message. The access request form is available on the verify screen too.',
+      },
+    ],
+  },
   {
     version: '2.40.1',
     changes: [
