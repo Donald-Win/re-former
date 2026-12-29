@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Search, FileText, CheckCircle2, Circle, ExternalLink, Download,
+import { Search, FileText, CheckCircle2, Circle, ExternalLink,
   ChevronDown, ChevronUp, List, Briefcase, X, Share2, PenLine, Settings, MessageSquare } from 'lucide-react'
 
 import PoleRecordWizard from './wizards/PoleWizard'
@@ -30,7 +30,7 @@ import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 import { AnnouncementModal } from './shared/AnnouncementModal'
 
-const APP_VERSION = '2.41.1'
+const APP_VERSION = '2.42.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -952,11 +952,6 @@ const AsBuiltFormSelector = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-semibold text-indigo-900">{headingOf(form.id)}</p>
-                            {form.hasLink && !form.wizard && (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-600 text-white text-xs rounded-full">
-                                <Download size={12} /><span>Download</span>
-                              </span>
-                            )}
                           </div>
                           <p className="text-sm text-gray-700 mt-1">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
                           {!form.hasLink && form.id === 'MFG_CERT' && (
@@ -999,11 +994,6 @@ const AsBuiltFormSelector = () => {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <p className="font-semibold text-green-900">{headingOf(cert.id)}</p>
-                                  {cert.hasLink && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-600 text-white text-xs rounded-full">
-                                      <Download size={12} /><span>Download</span>
-                                    </span>
-                                  )}
                                 </div>
                                 <p className="text-sm text-gray-700 mt-1">{cert.id + ' · ' + cert.name}</p>
                               </div>
@@ -1057,7 +1047,6 @@ const AsBuiltFormSelector = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <p className="font-bold text-orange-900">{headingOf(tailgateForm.id)}</p>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-orange-600 text-white text-xs rounded-full"><Download size={10} /></span>
                       </div>
                       <p className="text-sm text-gray-700">{tailgateForm.name}</p>
                     </div>
@@ -1083,7 +1072,6 @@ const AsBuiltFormSelector = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
                             <p className="font-bold text-purple-900">{headingOf(id)}</p>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-600 text-white text-xs rounded-full"><Download size={10} /></span>
                           </div>
                           <p className="text-sm text-gray-700">{id + ' · ' + sheet.name}</p>
                         </div>
@@ -1110,7 +1098,6 @@ const AsBuiltFormSelector = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <p className="font-bold text-indigo-900">{headingOf(form.id)}</p>
-                          {!form.wizard && <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-600 text-white text-xs rounded-full"><Download size={10} /></span>}
                         </div>
                         <p className="text-sm text-gray-700">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
                       </div>
@@ -1136,7 +1123,6 @@ const AsBuiltFormSelector = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <p className="font-bold text-green-900">{headingOf(cert.id)}</p>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-600 text-white text-xs rounded-full"><Download size={10} /></span>
                         </div>
                         <p className="text-sm text-gray-700">{cert.id + ' · ' + cert.name}</p>
                       </div>
@@ -1528,5 +1514,6 @@ function App() {
 }
 
 export default App
+
 
 

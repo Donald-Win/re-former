@@ -12,11 +12,11 @@
 
 export const CHANGELOGS = [
   {
-    version: '2.41.1',
+    version: '2.42.0',
     changes: [
       {
-        heading: 'Forms listed by name',
-        detail: 'Each form is shown by its name, such as Pole Record, with the form number underneath.',
+        heading: 'Simpler Form Cards',
+        detail: 'Each form is shown by its name instead of form number. Redundant download pills removed',
       },
     ],
   },
@@ -620,6 +620,7 @@ export const CHANGELOGS = [
     ],
   },
 ]
+
 
 
 
