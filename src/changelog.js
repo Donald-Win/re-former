@@ -12,6 +12,24 @@
 
 export const CHANGELOGS = [
   {
+    version: '2.41.0',
+    changes: [
+      {
+        heading: 'Line Fault Indicator Record: one wizard',
+        detail: 'One wizard now fills out the right Line Fault Indicator form for the layout. Blank forms can still be downloaded from the same screen.',
+      },
+    ],
+  },
+    {
+    version: '2.40.2',
+    changes: [
+      {
+        heading: 'Clearer access messages',
+        detail: 'Blocked devices with an invalid Access ID now see a specific message. The access request form is available on the verify screen too.',
+      },
+    ],
+  },
+  {
     version: '2.40.1',
     changes: [
       {
@@ -593,5 +611,6 @@ export const CHANGELOGS = [
     ],
   },
 ]
+
 
 

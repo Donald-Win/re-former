@@ -17,6 +17,7 @@ import StreetlightWizard from './wizards/StreetlightWizard'
 import CableTestWizard from './wizards/CableTestWizard'
 import ConductorTensionWizard from './wizards/ConductorTensionWizard'
 import LvServiceBoxWizard from './wizards/LvServiceBoxWizard'
+import LineFaultIndicatorWizard from './wizards/LineFaultIndicatorWizard'
 import { AuthGate } from './auth/AuthGate'
 import { ensureFreshAccess } from './auth/auth'
 import { UserSettings } from './shared/UserSettings'
@@ -29,7 +30,7 @@ import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 import { AnnouncementModal } from './shared/AnnouncementModal'
 
-const APP_VERSION = '2.40.1'
+const APP_VERSION = '2.41.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -139,6 +140,14 @@ const WIZARD_CONFIG = {
     accent:    '#4f46e5',
     Component: LvServiceBoxWizard,
   },
+  'LFI': {
+    label:     'Line Fault Indicator Record (wizard)',
+    pdfName:   'Line Fault Indicator Record',
+    fileName:  null,
+    accent:    '#4f46e5',
+    direct:    true,
+    Component: LineFaultIndicatorWizard,
+  },
 }
 
 // ── Static data (module-level — these never change at runtime) ─────────────────
@@ -166,6 +175,7 @@ const formDefinitions = {
   '360S014EV': { name: 'As-built Network Communications Equipment Record',                fileName: '360S014EV.pdf' },
   '360S014EW': { name: 'As-built Remote Terminal Unit Equipment Record',                  fileName: '360S014EW.pdf' },
   '360F019CA': { name: 'Drawing Approval Form',                                           fileName: '360F019CA.pdf' },
+  'LFI':       { name: 'Line Fault Indicator Record (wizard)', fileName: null, wizard: true },
   'MFG_CERT':  { name: 'Manufacturer Test Certificates',                                  fileName: null },
 }
 
@@ -248,8 +258,8 @@ const workTypeMapping = {
   'Protection Relays':                 { forms: ['360S014EP'], commissioningCerts: ['220F028A'] },
   'Conductor Tension Works':           { forms: ['360S014EQ'], commissioningCerts: [] },
   'Line Fault Indicators': {
-    forms: ['360S014ER', '360S014ES', '360S014ET', '360S014EU'],
-    notes: 'Select appropriate form based on indicator model',
+    forms: ['LFI', '360S014ER', '360S014ES', '360S014ET', '360S014EU'],
+    notes: 'Use the wizard to fill out the right form for the layout, or download a blank form below.',
     commissioningCerts: [],
   },
   'Network Communications Equipment': { forms: ['360S014EV'], commissioningCerts: [] },
@@ -581,7 +591,7 @@ const AsBuiltFormSelector = () => {
       // a no-op if it was checked in the last few minutes). If it has been
       // blocked, the lock screen appears before any data entry starts.
       ensureFreshAccess()
-      setActiveWizard({ formId, mode: 'choice' })
+      setActiveWizard({ formId, mode: WIZARD_CONFIG[formId].direct ? 'wizard' : 'choice' })
       return
     }
 
@@ -682,7 +692,8 @@ const AsBuiltFormSelector = () => {
       id:           formId,
       name:         formDefinitions[formId]?.name || 'Unknown Form',
       url:          formDefinitions[formId]?.fileName ? `forms/${formDefinitions[formId].fileName}` : null,
-      hasLink:      !!formDefinitions[formId]?.fileName,
+      hasLink:      !!formDefinitions[formId]?.fileName || !!formDefinitions[formId]?.wizard,
+      wizard:       !!formDefinitions[formId]?.wizard,
     }))
   }, [selectedWork])
 
@@ -703,7 +714,8 @@ const AsBuiltFormSelector = () => {
         id,
         name:         form.name,
         url:          form.fileName ? `forms/${form.fileName}` : null,
-        hasLink:      !!form.fileName,
+        hasLink:      !!form.fileName || !!form.wizard,
+        wizard:       !!form.wizard,
       }))
       .filter(form =>
         form.id.toLowerCase().includes(formSearchTerm.toLowerCase()) ||
@@ -867,8 +879,8 @@ const AsBuiltFormSelector = () => {
                         <div className="flex-shrink-0 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-semibold text-indigo-900">{form.id}</p>
-                            {form.hasLink && (
+                            <p className="font-semibold text-indigo-900">{form.wizard ? 'Wizard' : form.id}</p>
+                            {form.hasLink && !form.wizard && (
                               <span className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-600 text-white text-xs rounded-full">
                                 <Download size={12} /><span>Download</span>
                               </span>
@@ -1025,7 +1037,7 @@ const AsBuiltFormSelector = () => {
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <p className="font-bold text-indigo-900">{form.id}</p>
+                          <p className="font-bold text-indigo-900">{form.wizard ? 'Wizard' : form.id}</p>
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-600 text-white text-xs rounded-full"><Download size={10} /></span>
                         </div>
                         <p className="text-sm text-gray-700">{form.name}</p>
@@ -1435,4 +1447,5 @@ function App() {
 }
 
 export default App
+
 
