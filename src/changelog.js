@@ -12,11 +12,20 @@
 
 export const CHANGELOGS = [
   {
+    version: '2.41.1',
+    changes: [
+      {
+        heading: 'Forms listed by name',
+        detail: 'Each form is shown by its name, such as Pole Record, with the form number underneath.',
+      },
+    ],
+  },
+  {
     version: '2.41.0',
     changes: [
       {
         heading: 'Line Fault Indicator Record: one wizard',
-        detail: 'One wizard now fills out the right Line Fault Indicator form for the layout. Blank forms can still be downloaded from the same screen.',
+        detail: 'One wizard now fills out the right Line Fault Indicator form for the layout. Blank forms are downloaded from the wizard choice sheet.',
       },
     ],
   },

@@ -65,6 +65,34 @@ describe('form data matches the blank PDFs', () => {
   })
 })
 
+describe('arrangement diagram region', () => {
+  it('every pole has a printed label box on page 1 for the diagram', () => {
+    for (const id of M.FORM_IDS) {
+      for (const pole of Object.values(M.getFormSpec(id).poles)) {
+        expect(pole.page).toBe(1)
+        expect(pole.label.x1).toBeGreaterThan(pole.label.x0)
+        expect(pole.label.bottom).toBeGreaterThan(pole.label.top)
+      }
+    }
+  })
+  it('the old badge check still holds', () => {
+    for (const id of M.FORM_IDS) {
+      for (const pole of Object.values(M.getFormSpec(id).poles)) {
+        expect(pole.page).toBe(1)
+      }
+    }
+  })
+  it('sits inside page 1 for every form', () => {
+    for (const id of M.FORM_IDS) {
+      const { x0, x1, top, bottom } = M.getFormSpec(id).diagramBox
+      expect(x1).toBeGreaterThan(x0)
+      expect(bottom).toBeGreaterThan(top)
+      expect(top).toBeGreaterThan(0)
+      expect(bottom).toBeLessThan(842)
+    }
+  })
+})
+
 describe('wizard flow', () => {
   it('shows the master step only for a single trunk', () => {
     expect(M.buildSteps({ layout: 'trunk3' }).map(s => s.id)).toContain('master')

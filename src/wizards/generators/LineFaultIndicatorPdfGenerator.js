@@ -14,13 +14,15 @@
  * @param {Array}  photos - [{ dataUrl, name? }]
  * @returns {Promise<Uint8Array>}
  */
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, rgb } from 'pdf-lib'
 import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK } from '../../shared/pdfDrawUtils'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { getFormSpec } from './LineFaultIndicatorForms'
 
 const FS = 8.5
 const CELL_FS = 8
+const POLE_LABEL_SIZE = 10  // same size as the printed "Pole No.:" label
+const LABEL_DESCENT = 2.2   // label box bottom to baseline, as in the diagram
 
 // A value is only missing when it is undefined or null. An empty string
 // means the tech cleared the field, so it must not fall back to the default.
@@ -32,6 +34,35 @@ function cell(ctx, field, value, size = FS) {
   const [l, b] = field.rect
   const H = ctx.heights[field.page - 1]
   ctx.draws[field.page - 1].t(l + 2, H - b - 3.5 - size, String(value), size)
+}
+
+// Replace the printed "Pole No.:" with "Pole No." (black, as printed) and the
+// entered number in the normal entry blue, all on one baseline. The printed label
+// is whited out first, so only the redrawn text shows.
+function poleLabel(pages, font, pole, value) {
+  if (!pole || !pole.label) return
+  const page = pages[pole.page - 1]
+  const H = page.getHeight()
+  const { x0, x1, top, bottom } = pole.label
+  page.drawRectangle({
+    x: x0 - 1, y: H - bottom - 1, width: (x1 - x0) + 2, height: (bottom - top) + 2,
+    color: rgb(1, 1, 1), borderWidth: 0,
+  })
+  const baseline = H - bottom + LABEL_DESCENT
+  const labelText = 'Pole No.'
+  const v = String(value ?? '').trim()
+  const avail = 560 - x0
+  const fitSize = t => {
+    let size = POLE_LABEL_SIZE
+    while (size > 6 && font.widthOfTextAtSize(t, size) > avail) size -= 0.5
+    return size
+  }
+  const size = fitSize(v ? `${labelText} ${v}` : labelText)
+  page.drawText(labelText, { x: x0, y: baseline, size, font, color: rgb(0, 0, 0) })
+  if (v) {
+    const gap = font.widthOfTextAtSize(`${labelText} `, size)
+    page.drawText(v, { x: x0 + gap, y: baseline, size, font, color: DEFAULT_INK })
+  }
 }
 
 // Multi-line text that fills the widget from its top edge down.
@@ -75,7 +106,7 @@ export async function generateLfiPdf(d, photos = []) {
   cell(ctx, F.jobCostCode, d.npJobNumber)
 
   // ── Pole numbers on the arrangement diagram ───────────────────────────────
-  spec.poleKeys.forEach((key, i) => cell(ctx, spec.poles[key], (d.poles || [])[i]))
+  spec.poleKeys.forEach((key, i) => poleLabel(pages, font, spec.poles[key], (d.poles || [])[i]))
 
   // ── Equipment details (prefilled values can be changed by the tech) ───────
   cell(ctx, F.manufacturer, orDefault(d.manufacturer, D.manufacturer))

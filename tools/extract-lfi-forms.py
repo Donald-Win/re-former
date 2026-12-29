@@ -7,6 +7,7 @@ tech change every one of them; nothing here is treated as permanent.
 """
 import json, re, sys
 from pypdf import PdfReader
+import pdfplumber
 
 SRC = (sys.argv[1] if len(sys.argv) > 1 else '.') + '/As-built_Line_Fault_Indicator_Record_{}.pdf'
 FORMS = [('LM2SAT', '360S014ER'), ('PM3SAT', '360S014ES'),
@@ -50,7 +51,55 @@ def options_of(opt):
             out.append(label)
     return out
 
+
+def pole_labels(path):
+    """Printed 'Pole No.:' labels on page 1, as top-origin boxes."""
+    with pdfplumber.open(path) as pdf:
+        p = pdf.pages[0]
+        words = p.extract_words()
+        H = float(p.height)
+    labels = []
+    for i, w in enumerate(words):
+        if w['text'] != 'Pole':
+            continue
+        for n in words[i + 1:i + 3]:
+            if n['text'].startswith('No.') and abs(n['top'] - w['top']) < 2 and 0 <= n['x0'] - w['x1'] < 6:
+                labels.append({'x0': round(w['x0'], 2), 'x1': round(n['x1'], 2),
+                               'top': round(min(w['top'], n['top']), 2),
+                               'bottom': round(max(w['bottom'], n['bottom']), 2)})
+                break
+    return H, labels
+
+def assign_labels(entry, path):
+    """Pair each pole field with the printed label nearest to it (one-to-one)."""
+    H, labels = pole_labels(path)
+    poles = entry['poles']
+    pairs = []
+    for key, pole in poles.items():
+        l, b, r, t = pole['rect']
+        wx, wy = (l + r) / 2, H - (b + t) / 2
+        for idx, lab in enumerate(labels):
+            lx, ly = (lab['x0'] + lab['x1']) / 2, (lab['top'] + lab['bottom']) / 2
+            pairs.append(((wx - lx) ** 2 + (wy - ly) ** 2, key, idx))
+    used_keys, used_idx = set(), set()
+    for dist, key, idx in sorted(pairs):
+        if key in used_keys or idx in used_idx:
+            continue
+        poles[key]['label'] = labels[idx]
+        used_keys.add(key); used_idx.add(idx)
+    assert len(used_keys) == len(poles), f'unmatched pole labels in {path}'
+    print('labels', entry['id'], {k: poles[k]['label'] for k in sorted(poles)}, file=sys.stderr)
+
 def rnd(r): return [round(float(x), 2) for x in r]
+
+# Tight crop of the drawn arrangement diagram on page 1 (top-origin points):
+# the measured diagram content plus an 8pt margin, clamped inside the box border.
+DIAGRAM = {
+    'LM2SAT': (228.2, 418.0, 325.0, 667.7),
+    'PM3SAT': (232.0, 421.8, 317.5, 659.0),
+    'PM6SAT': (83.5, 498.9, 319.1, 662.1),
+    'PM9SAT': (46.0, 549.0, 328.6, 658.4),
+}
 
 out, unmapped = [], []
 for model, doc in FORMS:
@@ -94,6 +143,9 @@ for model, doc in FORMS:
         'volt': A['volt']['options'],
         'power': entry['fields']['powerSupply']['options'] if 'powerSupply' in entry['fields'] else None,
     }
+    assign_labels(entry, SRC.format(model))
+    x0, x1, top, bottom = DIAGRAM[model]
+    entry['diagramBox'] = {'x0': x0, 'x1': x1, 'top': top, 'bottom': bottom}
     out.append(entry)
     print(model, json.dumps(entry['defaults']), json.dumps(entry['options']), file=sys.stderr)
 

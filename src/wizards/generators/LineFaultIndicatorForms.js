@@ -410,7 +410,13 @@ const FORMS_DATA = [
      481.81
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 325.27,
+     "x1": 366.31,
+     "top": 367.3,
+     "bottom": 377.26
+    }
    },
    "pole2": {
     "page": 1,
@@ -421,7 +427,13 @@ const FORMS_DATA = [
      332.46
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 324.91,
+     "x1": 365.95,
+     "top": 513.36,
+     "bottom": 523.32
+    }
    },
    "pole3": {
     "page": 1,
@@ -432,7 +444,13 @@ const FORMS_DATA = [
      229.65
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 324.07,
+     "x1": 365.11,
+     "top": 617.88,
+     "bottom": 627.84
+    }
    }
   },
   "defaults": {
@@ -453,6 +471,12 @@ const FORMS_DATA = [
     "66"
    ],
    "power": null
+  },
+  "diagramBox": {
+   "x0": 228.2,
+   "x1": 418.0,
+   "top": 325.0,
+   "bottom": 667.7
   }
  },
  {
@@ -910,7 +934,13 @@ const FORMS_DATA = [
      488.56
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 329.11,
+     "x1": 370.15,
+     "top": 360.94,
+     "bottom": 370.9
+    }
    },
    "pole2": {
     "page": 1,
@@ -921,7 +951,13 @@ const FORMS_DATA = [
      342.22
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 328.63,
+     "x1": 369.67,
+     "top": 507.0,
+     "bottom": 516.96
+    }
    },
    "pole3": {
     "page": 1,
@@ -932,7 +968,13 @@ const FORMS_DATA = [
      234.9
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 327.79,
+     "x1": 368.83,
+     "top": 611.4,
+     "bottom": 621.36
+    }
    }
   },
   "defaults": {
@@ -956,6 +998,12 @@ const FORMS_DATA = [
     "AC",
     "Solar"
    ]
+  },
+  "diagramBox": {
+   "x0": 232.0,
+   "x1": 421.8,
+   "top": 317.5,
+   "bottom": 659.0
   }
  },
  {
@@ -1611,7 +1659,13 @@ const FORMS_DATA = [
      481.81
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 406.3,
+     "x1": 447.34,
+     "top": 366.1,
+     "bottom": 376.06
+    }
    },
    "pole2": {
     "page": 1,
@@ -1622,7 +1676,13 @@ const FORMS_DATA = [
      334.71
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 405.82,
+     "x1": 446.86,
+     "top": 515.88,
+     "bottom": 525.84
+    }
    },
    "pole3": {
     "page": 1,
@@ -1633,7 +1693,13 @@ const FORMS_DATA = [
      232.65
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 404.98,
+     "x1": 446.02,
+     "top": 616.56,
+     "bottom": 626.52
+    }
    },
    "pole4": {
     "page": 1,
@@ -1644,7 +1710,13 @@ const FORMS_DATA = [
      289.69
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 157.1,
+     "x1": 198.14,
+     "top": 557.88,
+     "bottom": 567.84
+    }
    }
   },
   "defaults": {
@@ -1668,6 +1740,12 @@ const FORMS_DATA = [
     "AC",
     "Solar"
    ]
+  },
+  "diagramBox": {
+   "x0": 83.5,
+   "x1": 498.9,
+   "top": 319.1,
+   "bottom": 662.1
   }
  },
  {
@@ -2521,7 +2599,13 @@ const FORMS_DATA = [
      481.81
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 336.07,
+     "x1": 377.11,
+     "top": 364.06,
+     "bottom": 374.02
+    }
    },
    "pole2": {
     "page": 1,
@@ -2532,7 +2616,13 @@ const FORMS_DATA = [
      274.68
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 472.3,
+     "x1": 513.34,
+     "top": 554.88,
+     "bottom": 564.84
+    }
    },
    "pole3": {
     "page": 1,
@@ -2543,7 +2633,13 @@ const FORMS_DATA = [
      279.18
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 332.71,
+     "x1": 373.75,
+     "top": 567.12,
+     "bottom": 577.08
+    }
    },
    "pole4": {
     "page": 1,
@@ -2554,7 +2650,13 @@ const FORMS_DATA = [
      232.65
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 334.75,
+     "x1": 375.79,
+     "top": 614.4,
+     "bottom": 624.36
+    }
    },
    "pole5": {
     "page": 1,
@@ -2565,7 +2667,13 @@ const FORMS_DATA = [
      288.94
     ],
     "kind": "text",
-    "value": ""
+    "value": "",
+    "label": {
+     "x0": 87.02,
+     "x1": 128.06,
+     "top": 555.72,
+     "bottom": 565.68
+    }
    }
   },
   "defaults": {
@@ -2589,6 +2697,12 @@ const FORMS_DATA = [
     "AC",
     "Solar"
    ]
+  },
+  "diagramBox": {
+   "x0": 46.0,
+   "x1": 549.0,
+   "top": 328.6,
+   "bottom": 658.4
   }
  }
 ];

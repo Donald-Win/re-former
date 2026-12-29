@@ -30,7 +30,7 @@ import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 import { AnnouncementModal } from './shared/AnnouncementModal'
 
-const APP_VERSION = '2.41.0'
+const APP_VERSION = '2.41.1'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -141,11 +141,10 @@ const WIZARD_CONFIG = {
     Component: LvServiceBoxWizard,
   },
   'LFI': {
-    label:     'Line Fault Indicator Record (wizard)',
+    label:     'Line Fault Indicator Record',
     pdfName:   'Line Fault Indicator Record',
     fileName:  null,
     accent:    '#4f46e5',
-    direct:    true,
     Component: LineFaultIndicatorWizard,
   },
 }
@@ -175,9 +174,51 @@ const formDefinitions = {
   '360S014EV': { name: 'As-built Network Communications Equipment Record',                fileName: '360S014EV.pdf' },
   '360S014EW': { name: 'As-built Remote Terminal Unit Equipment Record',                  fileName: '360S014EW.pdf' },
   '360F019CA': { name: 'Drawing Approval Form',                                           fileName: '360F019CA.pdf' },
-  'LFI':       { name: 'Line Fault Indicator Record (wizard)', fileName: null, wizard: true },
+  'LFI':       { name: 'Line Fault Indicator Record (LM2SAT, PM3SAT, PM6SAT, PM9SAT)', fileName: null, wizard: true },
   'MFG_CERT':  { name: 'Manufacturer Test Certificates',                                  fileName: null },
 }
+
+// Natural names shown as the main heading on every selection card. The official
+// form number and title are shown underneath.
+const FORM_HEADINGS = {
+  '360S014EA': 'LV Connection Record',
+  '360S014EB': 'Electrical Distribution Record',
+  '360S014EC': 'Pole Record',
+  '360S014ED': 'LV Box Record',
+  '360S014EE': 'Electrical Equipment Record',
+  '360S014EF': 'Zone Substation Equipment Record',
+  '360S014EG': 'Transformer Record',
+  '360S014EH': 'Equipment Record Cards',
+  '360S014EI': 'Underground Panel Layout Record',
+  '360S014EJ': 'Earth Installation & Test Record',
+  '360S014EK': 'Streetlight Record',
+  '360S014EL': 'Cable Test Report',
+  '360S014EM': 'Zone Substation Requirements Checklist',
+  '360S014EO': 'Transformer ICP Change Form',
+  '360S014EP': 'Protection Relay Record',
+  '360S014EQ': 'Conductor Tension Run Form',
+  '360S014EV': 'Network Communications Equipment Record',
+  '360S014EW': 'Remote Terminal Unit Equipment Record',
+  '360F019CA': 'Drawing Approval Form',
+  'MFG_CERT': 'Manufacturer Test Certificates',
+  'LFI': 'Line Fault Indicators',
+  'TAILGATE': 'Pre-Work Risk Assessment',
+  'TSTSHT-0051-1': 'LV Connection Test Sheet',
+  'DIST-TX-TEST': 'Distribution Transformer Test Sheet',
+  'HV-CABLE-TEST': 'HV Cable Test Sheet',
+  '220F028A': 'HV Inspection Certificate',
+  '220F028B': 'Distribution Transformer Commissioning Certificate',
+  '220F028C': 'LV Service Box Commissioning Certificate',
+  '220F028D': 'LV Link Box Test Certificate',
+  '220F028E': 'LV Customer Connection Test Certificate',
+  '220F028F': 'Overhead LV Circuit Test Certificate',
+  '220F028G': 'Underground LV Circuit Test Certificate',
+}
+const headingOf = id => FORM_HEADINGS[id] || formDefinitions[id]?.name || id
+
+// The four blank Line Fault Indicator forms. They are downloads only and are
+// offered from the wizard's choice sheet, not listed as forms in their own right.
+const LFI_BLANK_IDS = ['360S014ER', '360S014ES', '360S014ET', '360S014EU']
 
 const commissioningCerts = {
   '220F028A': { name: 'Pre-Commissioning HV Inspection Certificate – Minor Works',                    fileName: '220F028A.pdf' },
@@ -258,8 +299,8 @@ const workTypeMapping = {
   'Protection Relays':                 { forms: ['360S014EP'], commissioningCerts: ['220F028A'] },
   'Conductor Tension Works':           { forms: ['360S014EQ'], commissioningCerts: [] },
   'Line Fault Indicators': {
-    forms: ['LFI', '360S014ER', '360S014ES', '360S014ET', '360S014EU'],
-    notes: 'Use the wizard to fill out the right form for the layout, or download a blank form below.',
+    forms: ['LFI'],
+    notes: 'The wizard picks the right form for the layout. Blank forms can be viewed or downloaded from the wizard screen.',
     commissioningCerts: [],
   },
   'Network Communications Equipment': { forms: ['360S014EV'], commissioningCerts: [] },
@@ -365,6 +406,36 @@ function CollapsibleCard({ icon, title, count, expanded, onToggle, children }) {
           {children}
         </div>
       )}
+    </div>
+  )
+}
+
+// ── BlankFormPicker — choose one of the four blank Line Fault Indicator forms ──
+function BlankFormPicker({ forms, onPick, onClose }) {
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-end justify-center" onClick={onClose}>
+      <div className="w-full bg-white rounded-t-2xl p-6 pb-8 max-w-lg" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 mb-5">
+          <ExternalLink style={{ color: '#4f46e5', flexShrink: 0 }} size={24} />
+          <div>
+            <p className="font-bold text-gray-900 text-base">Blank Line Fault Indicator forms</p>
+            <p className="text-sm text-gray-500">Choose the form to view or download</p>
+          </div>
+        </div>
+        {forms.map(f => (
+          <button
+            key={f.id}
+            onClick={() => onPick(f)}
+            className="w-full mb-3 p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-left hover:bg-gray-100 active:bg-gray-200 transition-all"
+          >
+            <p className="font-semibold text-gray-900">{f.id}</p>
+            <p className="text-xs text-gray-500 mt-0.5">{f.name}</p>
+          </button>
+        ))}
+        <button onClick={onClose} className="w-full mt-3 py-3 text-sm text-gray-400 hover:text-gray-600 transition-colors">
+          Cancel
+        </button>
+      </div>
     </div>
   )
 }
@@ -709,7 +780,7 @@ const AsBuiltFormSelector = () => {
 
   const allAsBuiltForms = useMemo(() =>
     Object.entries(formDefinitions)
-      .filter(([id]) => id !== 'MFG_CERT')
+      .filter(([id]) => id !== 'MFG_CERT' && !LFI_BLANK_IDS.includes(id))
       .map(([id, form]) => ({
         id,
         name:         form.name,
@@ -879,14 +950,14 @@ const AsBuiltFormSelector = () => {
                         <div className="flex-shrink-0 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-semibold text-indigo-900">{form.wizard ? 'Wizard' : form.id}</p>
+                            <p className="font-semibold text-indigo-900">{headingOf(form.id)}</p>
                             {form.hasLink && !form.wizard && (
                               <span className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-600 text-white text-xs rounded-full">
                                 <Download size={12} /><span>Download</span>
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-700 mt-1">{form.name}</p>
+                          <p className="text-sm text-gray-700 mt-1">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
                           {!form.hasLink && form.id === 'MFG_CERT' && (
                             <p className="text-xs text-gray-500 mt-1 italic">Contact manufacturer for specific certificates</p>
                           )}
@@ -926,14 +997,14 @@ const AsBuiltFormSelector = () => {
                               <div className="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <p className="font-semibold text-green-900">{cert.id}</p>
+                                  <p className="font-semibold text-green-900">{headingOf(cert.id)}</p>
                                   {cert.hasLink && (
                                     <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-600 text-white text-xs rounded-full">
                                       <Download size={12} /><span>Download</span>
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-sm text-gray-700 mt-1">{cert.name}</p>
+                                <p className="text-sm text-gray-700 mt-1">{cert.id + ' · ' + cert.name}</p>
                               </div>
                               {cert.hasLink && <ExternalLink className="flex-shrink-0 text-green-600" size={20} />}
                             </div>
@@ -984,7 +1055,7 @@ const AsBuiltFormSelector = () => {
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <p className="font-bold text-orange-900">{tailgateForm.id}</p>
+                        <p className="font-bold text-orange-900">{headingOf(tailgateForm.id)}</p>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-orange-600 text-white text-xs rounded-full"><Download size={10} /></span>
                       </div>
                       <p className="text-sm text-gray-700">{tailgateForm.name}</p>
@@ -1010,10 +1081,10 @@ const AsBuiltFormSelector = () => {
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <p className="font-bold text-purple-900">{id}</p>
+                            <p className="font-bold text-purple-900">{headingOf(id)}</p>
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-600 text-white text-xs rounded-full"><Download size={10} /></span>
                           </div>
-                          <p className="text-sm text-gray-700">{sheet.name}</p>
+                          <p className="text-sm text-gray-700">{id + ' · ' + sheet.name}</p>
                         </div>
                         <ExternalLink className="flex-shrink-0 text-purple-600" size={18} />
                       </div>
@@ -1037,10 +1108,10 @@ const AsBuiltFormSelector = () => {
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <p className="font-bold text-indigo-900">{form.wizard ? 'Wizard' : form.id}</p>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-600 text-white text-xs rounded-full"><Download size={10} /></span>
+                          <p className="font-bold text-indigo-900">{headingOf(form.id)}</p>
+                          {!form.wizard && <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-600 text-white text-xs rounded-full"><Download size={10} /></span>}
                         </div>
-                        <p className="text-sm text-gray-700">{form.name}</p>
+                        <p className="text-sm text-gray-700">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
                       </div>
                       <ExternalLink className="flex-shrink-0 text-indigo-600" size={18} />
                     </div>
@@ -1063,10 +1134,10 @@ const AsBuiltFormSelector = () => {
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <p className="font-bold text-green-900">{cert.id}</p>
+                          <p className="font-bold text-green-900">{headingOf(cert.id)}</p>
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-600 text-white text-xs rounded-full"><Download size={10} /></span>
                         </div>
-                        <p className="text-sm text-gray-700">{cert.name}</p>
+                        <p className="text-sm text-gray-700">{cert.id + ' · ' + cert.name}</p>
                       </div>
                       <ExternalLink className="flex-shrink-0 text-green-600" size={18} />
                     </div>
@@ -1179,10 +1250,19 @@ const AsBuiltFormSelector = () => {
           formId={activeWizard.formId}
           onFillOut={() => setActiveWizard({ formId: activeWizard.formId, mode: 'wizard' })}
           onViewPdf={() => {
+            if (activeWizard.formId === 'LFI') { setActiveWizard({ formId: 'LFI', mode: 'blanks' }); return }
             const cfg = WIZARD_CONFIG[activeWizard.formId]
             setActiveWizard(null)
             handleFormClick(`forms/${cfg.fileName}`, cfg.pdfName, null)
           }}
+          onClose={() => setActiveWizard(null)}
+        />
+      )}
+
+      {activeWizard?.mode === 'blanks' && (
+        <BlankFormPicker
+          forms={LFI_BLANK_IDS.map(id => ({ id, name: formDefinitions[id].name, fileName: formDefinitions[id].fileName }))}
+          onPick={f => { setActiveWizard(null); handleFormClick(`forms/${f.fileName}`, f.name, null) }}
           onClose={() => setActiveWizard(null)}
         />
       )}

@@ -1,9 +1,9 @@
 // As-built Line Fault Indicator Record — one wizard that produces whichever of
 // LM2SAT / PM3SAT / PM6SAT / PM9SAT matches the layout and master type.
 import { useState } from 'react'
-import { FileText } from 'lucide-react'
+import { FileText, X } from 'lucide-react'
 import { WizardShell } from '../shared/WizardShell'
-import { WF, WTA, WCB, SectionHead, wLbl } from '../shared/WizardInputs'
+import { WF, WTA, WCB, SectionHead, wLbl, wInp } from '../shared/WizardInputs'
 import { PhotoAttachStep } from '../shared/PhotoAttachStep'
 import { sharePdf, buildPdfFilename } from '../shared/sharePdf'
 import { getBaseFormState } from '../shared/userPrefs'
@@ -13,8 +13,10 @@ import { useDraft, useCrashRecovery } from '../shared/useDraft'
 import { DraftPicker } from '../shared/DraftPicker'
 import { useDraftPicker } from '../shared/useDraftPicker'
 import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
+import { useAllowZoom } from '../shared/useAllowZoom'
 import { APP_ACCENT, WIZARD_COLORS } from '../shared/constants'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
+import ArrangementDiagram from './ArrangementDiagram'
 import {
   LAYOUTS, MASTER_TYPES, BATTERY_SUGGESTIONS,
   selectForm, getFormSpec, buildSteps, canAdvance,
@@ -53,10 +55,68 @@ const initState = () => getBaseFormState({
   comments: '',
 })
 
+function DiagramButton({ onClick, accent }) {
+  return (
+    <button type="button" onClick={onClick} style={{
+      width: '100%', padding: '11px 14px', borderRadius: 10, marginBottom: 12,
+      border: `2px solid ${accent}`, background: '#fff', color: accent,
+      fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+    }}>
+      View arrangement diagram
+    </button>
+  )
+}
+
+// Bottom sheet for typing one pole number.
+function PoleEntrySheet({ number, value, onSave, onClear, onClose, accent }) {
+  const [v, setV] = useState(value || '')
+  const save = () => onSave(v.trim())
+  return (
+    <>
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 400 }} />
+      <div style={{
+        position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff',
+        borderRadius: '20px 20px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.18)',
+        padding: '18px 18px calc(18px + env(safe-area-inset-bottom, 0px))',
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 17, color: '#111827', marginBottom: 12 }}>
+          Pole {number} number
+        </div>
+        <input
+          type="text"
+          autoFocus
+          value={v}
+          onChange={e => setV(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') save() }}
+          placeholder={`e.g. WKT-${String(12340 + number)}`}
+          style={{ ...wInp, borderColor: accent, fontSize: 17, marginBottom: 14 }}
+        />
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={onClose} style={{
+            flex: 1, padding: '12px 0', borderRadius: 10, border: '2px solid #e5e7eb',
+            background: '#fff', color: '#6b7280', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+          }}>Cancel</button>
+          <button type="button" onClick={onClear} style={{
+            flex: 1, padding: '12px 0', borderRadius: 10, border: '2px solid #fca5a5',
+            background: '#fff5f5', color: '#dc2626', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+          }}>Clear</button>
+          <button type="button" onClick={save} style={{
+            flex: 1.4, padding: '12px 0', borderRadius: 10, border: 'none',
+            background: accent, color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+          }}>Save</button>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export default function LineFaultIndicatorWizard({ onClose }) {
   const [step, setStep] = useState(0)
   const [d, setD] = useState(initState)
   const [photos, setPhotos] = useState([])
+  const [diagramOpen, setDiagramOpen] = useState(false)
+  const [poleSheet, setPoleSheet] = useState(null) // index of the pole being edited, or null
+  useAllowZoom(diagramOpen)
 
   const formId = selectForm(d)
   const spec = formId ? getFormSpec(formId) : null
@@ -186,6 +246,7 @@ export default function LineFaultIndicatorWizard({ onClose }) {
           <div>
             <SectionHead label="Satellite placement" accent={ACCENT}
               sub={`${spec.letters.length} conductors on ${spec.docNo}. Set the type of each.`} />
+            <DiagramButton onClick={() => setDiagramOpen(true)} accent={ACCENT} />
             {spec.letters.map(L => {
               const s = (d.satellites || {})[L] || {}
               return (
@@ -239,11 +300,13 @@ export default function LineFaultIndicatorWizard({ onClose }) {
         return (
           <div>
             <SectionHead label="Pole numbers" accent={ACCENT}
-              sub={`The arrangement diagram on ${spec.docNo} has ${spec.poleKeys.length} pole positions.`} />
-            {spec.poleKeys.map((key, i) => (
-              <WF key={key} label={`Pole ${i + 1}`} v={(d.poles || [])[i]}
-                set={v => setPole(i, v)} accent={ACCENT} />
-            ))}
+              sub="Tap a pole on the diagram to enter its number." />
+            <ArrangementDiagram
+              spec={spec}
+              poleValues={d.poles || []}
+              onPoleTap={i => setPoleSheet(i)}
+              accent={ACCENT}
+            />
           </div>
         )
 
@@ -291,6 +354,32 @@ export default function LineFaultIndicatorWizard({ onClose }) {
       >
         {isPreview ? null : renderStep()}
       </WizardShell>
+
+      {poleSheet !== null && spec && (
+        <PoleEntrySheet
+          number={poleSheet + 1}
+          value={(d.poles || [])[poleSheet]}
+          accent={ACCENT}
+          onClose={() => setPoleSheet(null)}
+          onClear={() => { setPole(poleSheet, ''); setPoleSheet(null) }}
+          onSave={v => { setPole(poleSheet, v); setPoleSheet(null) }}
+        />
+      )}
+
+      {diagramOpen && spec && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: '#111827', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ background: '#fff', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <FileText size={20} color={ACCENT} style={{ flexShrink: 0 }} />
+            <div style={{ flex: 1, fontWeight: 700, fontSize: 15, color: '#111' }}>{spec.docNo} arrangement diagram</div>
+            <button onClick={() => setDiagramOpen(false)} style={{ padding: 8, border: 'none', background: 'none', cursor: 'pointer' }}>
+              <X size={24} color="#dc2626" />
+            </button>
+          </div>
+          <div style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
+            <ArrangementDiagram spec={spec} poleValues={d.poles || []} accent={ACCENT} />
+          </div>
+        </div>
+      )}
 
       <DraftPicker {...draftPickerProps} />
     </>
