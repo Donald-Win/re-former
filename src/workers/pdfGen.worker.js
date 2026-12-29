@@ -40,6 +40,8 @@ const GENERATORS = {
     () => import('../wizards/generators/StreetlightPdfGenerator.js'),
   CableTestPdfGenerator:
     () => import('../wizards/generators/CableTestPdfGenerator.js'),
+  LineFaultIndicatorPdfGenerator:
+    () => import('../wizards/generators/LineFaultIndicatorPdfGenerator.js'),
   ConductorTensionPdfGenerator:
     () => import('../wizards/generators/ConductorTensionPdfGenerator.js'),
   LvServiceBoxPdfGenerator:
@@ -79,5 +81,6 @@ Comlink.expose({
     return Comlink.transfer(bytes, [bytes.buffer])
   },
 })
+
 
 

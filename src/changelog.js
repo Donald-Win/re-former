@@ -11,6 +11,32 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
+  {
+    version: '2.41.1',
+    changes: [
+      {
+        heading: 'Forms listed by name',
+        detail: 'Each form is shown by its name, such as Pole Record, with the form number underneath.',
+      },
+    ],
+  },
+  {
+    version: '2.41.0',
+    changes: [
+      {
+        heading: 'Line Fault Indicator Record: one wizard',
+        detail: 'One wizard now fills out the right Line Fault Indicator form for the layout. Blank forms are downloaded from the wizard choice sheet.',
+      },
+      {
+        heading: 'Arrangement diagram in the Line Fault Indicators wizard',
+        detail: 'The form diagram can be viewed from the satellite and pole number steps.',
+      },
+      {
+        heading: 'Pole numbers entered on the diagram',
+        detail: 'Tap a pole on the diagram to enter its number. The number shows on the diagram and on the form.',
+      },
+    ],
+  },
     {
     version: '2.40.2',
     changes: [
@@ -602,5 +628,6 @@ export const CHANGELOGS = [
     ],
   },
 ]
+
 
 
