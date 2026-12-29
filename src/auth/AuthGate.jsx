@@ -19,22 +19,24 @@ import { isCacheExpired, offlineWindowMs } from './authPolicy'
 import { sendAccessRequest } from './accessRequest'
 import { getUserPrefs } from '../shared/userPrefs'
 
-// ── LOCK SCREEN ───────────────────────────────────────────────────────────────
+// ── ACCESS REQUEST FORM ───────────────────────────────────────────────────────
+// Shared by the lock screen and the connect-to-verify screen, so every blocking
+// screen offers the same request form.
 
-function LockScreen({ deviceId }) {
+function AccessRequestForm() {
   // Company and name are pre-filled from My Details when they have been set.
   const [company, setCompany] = useState(() => getUserPrefs().contractor || '')
   const [name, setName] = useState(() => getUserPrefs().namePrint || '')
-  const [location, setLocation] = useState('')
+  const [place, setPlace] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState(null) // null | { kind, seconds? }
 
-  const ready = company.trim() && name.trim() && location.trim()
+  const ready = company.trim() && name.trim() && place.trim()
 
   const send = async () => {
     if (!ready || busy) return
     setBusy(true)
-    const r = await sendAccessRequest({ company, name, location })
+    const r = await sendAccessRequest({ company, name, location: place })
     setBusy(false)
     setStatus(r.result === 'cooldown'
       ? { kind: 'cooldown', seconds: r.seconds }
@@ -42,11 +44,12 @@ function LockScreen({ deviceId }) {
   }
 
   const statusText = {
-    sent:     { color: '#166534', text: 'Request sent. Access is approved by an administrator, so this can take a while. Tap Check Again to see whether it has been approved.' },
-    cooldown: { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
-    offline:  { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
-    invalid:  { color: '#b91c1c', text: 'Please enter your company, name and location.' },
-    failed:   { color: '#b91c1c', text: 'The request could not be sent. Please try again.' },
+    sent:        { color: '#166534', text: 'Request Sent - If approved, access will be granted automatically.' },
+    cooldown:    { color: '#92400e', text: `A request was just sent. You can send another in ${status?.seconds ?? 60} seconds.` },
+    offline:     { color: '#b91c1c', text: 'No connection. Connect to the internet and try again.' },
+    invalid:     { color: '#b91c1c', text: 'Please enter your company, name and location.' },
+    rateLimited: { color: '#b91c1c', text: 'Too many requests. Please wait a minute and try again.' },
+    failed:      { color: '#b91c1c', text: 'The request could not be sent. Please try again.' },
   }[status?.kind]
 
   const field = {
@@ -59,6 +62,97 @@ function LockScreen({ deviceId }) {
     marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em',
   }
   const block = { textAlign: 'left', marginBottom: '0.9rem' }
+
+  return (
+    <>
+      <div style={block}>
+        <label style={label}>Company</label>
+        <input
+          type="text"
+          value={company}
+          maxLength={100}
+          onChange={e => setCompany(e.target.value)}
+          placeholder="e.g. Acme Contracting"
+          style={field}
+        />
+      </div>
+
+      <div style={block}>
+        <label style={label}>Your name</label>
+        <input
+          type="text"
+          value={name}
+          maxLength={60}
+          onChange={e => setName(e.target.value)}
+          placeholder="e.g. Nick Smith"
+          style={field}
+        />
+      </div>
+
+      <div style={{ ...block, marginBottom: '1.1rem' }}>
+        <label style={label}>Your location</label>
+        <input
+          type="text"
+          value={place}
+          maxLength={100}
+          onChange={e => setPlace(e.target.value)}
+          placeholder="e.g. Hamilton depot"
+          style={field}
+        />
+      </div>
+
+      <button
+        onClick={send}
+        disabled={!ready || busy}
+        style={{
+          width: '100%',
+          background: !ready || busy ? '#a5b4fc' : '#4f46e5',
+          color: 'white', border: 'none', borderRadius: 12,
+          padding: '0.875rem 1rem', fontWeight: 700, fontSize: '0.95rem',
+          cursor: !ready || busy ? 'default' : 'pointer',
+          boxSizing: 'border-box', marginBottom: '0.75rem',
+        }}
+      >
+        {busy ? 'Sending…' : 'Send Access Request'}
+      </button>
+
+      {statusText && (
+        <div style={{ fontSize: 14, color: statusText.color, lineHeight: 1.5, marginBottom: '0.75rem' }}>
+          {statusText.text}
+        </div>
+      )}
+    </>
+  )
+}
+
+// ── DEVICE ID DISPLAY ─────────────────────────────────────────────────────────
+
+function DeviceIdBox({ deviceId }) {
+  return (
+    <div style={{ background: '#f3f4f6', borderRadius: 14, padding: '1.25rem', marginBottom: '1.25rem' }}>
+      <div style={{
+        fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
+        letterSpacing: '0.1em', color: '#9ca3af', marginBottom: 8,
+      }}>
+        Your Device ID
+      </div>
+      <div style={{
+        fontSize: '1.3rem', fontWeight: 900, fontFamily: 'monospace',
+        letterSpacing: '0.08em', color: '#111827',
+        background: 'white', borderRadius: 10, padding: '0.75rem',
+        border: '2px solid #e5e7eb',
+        userSelect: 'all', WebkitUserSelect: 'all', cursor: 'text',
+      }}>
+        {deviceId}
+      </div>
+    </div>
+  )
+}
+
+// ── LOCK SCREEN ───────────────────────────────────────────────────────────────
+
+function LockScreen({ deviceId, reason }) {
+  const isInvalidId = reason === 'invalid_id'
 
   return (
     <div style={{
@@ -83,90 +177,20 @@ function LockScreen({ deviceId }) {
         <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>🔐</div>
 
         <h1 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#111827', margin: '0 0 0.75rem' }}>
-          Access Restricted
+          {isInvalidId ? 'Access ID Problem' : 'Access Restricted'}
         </h1>
 
         <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.5rem', fontSize: '0.95rem' }}>
-          This device isn't authorised to use re&#8209;former.
-          Each device needs its own approval, so access on another phone doesn't apply here.
-          Enter your details below to request access for this device.
+          {isInvalidId
+            ? 'This device has an invalid Access ID. Close the app, reopen it and try again. If it still fails, use the access request form below.'
+            : <>This device isn't authorised to use re&#8209;former.
+              Each device needs its own approval, so access on another phone doesn't apply here.
+              Enter your details below to request access for this device.</>}
         </p>
 
-        {/* Device ID display */}
-        <div style={{ background: '#f3f4f6', borderRadius: 14, padding: '1.25rem', marginBottom: '1.25rem' }}>
-          <div style={{
-            fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-            letterSpacing: '0.1em', color: '#9ca3af', marginBottom: 8,
-          }}>
-            Your Device ID
-          </div>
-          <div style={{
-            fontSize: '1.3rem', fontWeight: 900, fontFamily: 'monospace',
-            letterSpacing: '0.08em', color: '#111827',
-            background: 'white', borderRadius: 10, padding: '0.75rem',
-            border: '2px solid #e5e7eb',
-            userSelect: 'all', WebkitUserSelect: 'all', cursor: 'text',
-          }}>
-            {deviceId}
-          </div>
-        </div>
+        <DeviceIdBox deviceId={deviceId} />
 
-        <div style={block}>
-          <label style={label}>Company</label>
-          <input
-            type="text"
-            value={company}
-            maxLength={100}
-            onChange={e => setCompany(e.target.value)}
-            placeholder="e.g. Acme Contracting"
-            style={field}
-          />
-        </div>
-
-        <div style={block}>
-          <label style={label}>Your name</label>
-          <input
-            type="text"
-            value={name}
-            maxLength={60}
-            onChange={e => setName(e.target.value)}
-            placeholder="e.g. Nick Smith"
-            style={field}
-          />
-        </div>
-
-        <div style={{ ...block, marginBottom: '1.1rem' }}>
-          <label style={label}>Your location</label>
-          <input
-            type="text"
-            value={location}
-            maxLength={100}
-            onChange={e => setLocation(e.target.value)}
-            placeholder="e.g. Hamilton depot"
-            style={field}
-          />
-        </div>
-
-        <button
-          onClick={send}
-          disabled={!ready || busy}
-          style={{
-            width: '100%',
-            background: !ready || busy ? '#a5b4fc' : '#4f46e5',
-            color: 'white', border: 'none', borderRadius: 12,
-            padding: '0.875rem 1rem', fontWeight: 700, fontSize: '0.95rem',
-            cursor: !ready || busy ? 'default' : 'pointer',
-            boxSizing: 'border-box', marginBottom: '0.75rem',
-          }}
-        >
-          {busy ? 'Sending…' : 'Send Access Request'}
-        </button>
-
-        {statusText && (
-          <div style={{ fontSize: 14, color: statusText.color, lineHeight: 1.5, marginBottom: '0.75rem' }}>
-            {statusText.text}
-          </div>
-        )}
+        <AccessRequestForm />
 
         {/* Retry button */}
         <button
@@ -190,7 +214,7 @@ function LockScreen({ deviceId }) {
 // Shown when a device that WAS allowed hasn't been able to confirm that for
 // longer than its offline window. Not a block — one successful connection clears it.
 
-function VerifyScreen({ onCheck, checking }) {
+function VerifyScreen({ deviceId, onCheck, checking }) {
   const days = Math.round(offlineWindowMs(getCachedResult()) / 86_400_000)
   return (
     <div style={{
@@ -216,11 +240,12 @@ function VerifyScreen({ onCheck, checking }) {
         <h1 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#111827', margin: '0 0 0.75rem' }}>
           Connect to Verify
         </h1>
-        <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.75rem', fontSize: '0.95rem' }}>
+        <p style={{ color: '#6b7280', lineHeight: 1.6, margin: '0 0 1.25rem', fontSize: '0.95rem' }}>
           This device hasn't been able to check in for over {days} days.
           Connect to the internet once and re&#8209;former will carry on as normal.
           Your saved details and drafts are safe.
         </p>
+
         <button
           onClick={onCheck}
           disabled={checking}
@@ -229,10 +254,15 @@ function VerifyScreen({ onCheck, checking }) {
             border: 'none', borderRadius: 12,
             padding: '0.875rem 1rem', fontWeight: 700, fontSize: '0.95rem',
             cursor: checking ? 'default' : 'pointer', boxSizing: 'border-box',
+            marginBottom: '1.25rem',
           }}
         >
           {checking ? 'Checking…' : 'Check Now'}
         </button>
+
+        <DeviceIdBox deviceId={deviceId} />
+
+        <AccessRequestForm />
       </div>
     </div>
   )
@@ -261,7 +291,15 @@ function LoadingScreen() {
 export function AuthGate({ children }) {
   const [status, setStatus]       = useState('loading') // loading | allowed | denied | verify
   const [deviceId, setDeviceId]   = useState('')
+  const [reason, setReason]       = useState('')        // denial reason from the Worker, if any
   const [verifying, setVerifying] = useState(false)
+
+  // Records a definite allow/deny answer, keeping the reason so the lock
+  // screen can tell an invalid ID apart from a plain denial.
+  const applyResult = useCallback((result) => {
+    setReason(result?.reason || '')
+    setStatus(result.allowed ? 'allowed' : 'denied')
+  }, [])
 
   // Live check behind the "Connect to Verify" screen (button + auto-retry
   // when the network returns).
@@ -269,13 +307,13 @@ export function AuthGate({ children }) {
     setVerifying(true)
     try {
       const result = await checkAccessOnline()
-      setStatus(result.allowed ? 'allowed' : 'denied')
+      applyResult(result)
     } catch {
       setStatus('verify') // still can't reach the service
     } finally {
       setVerifying(false)
     }
-  }, [])
+  }, [applyResult])
 
   useEffect(() => {
     const id = getDeviceId()
@@ -283,9 +321,10 @@ export function AuthGate({ children }) {
 
     // Called by the re-check triggers (resume, online, form open) when
     // access is revoked mid-session
-    setRevokedCallback((revokedId) => {
+    setRevokedCallback((revokedId, result) => {
       console.warn('[re-former auth] Access revoked — showing lock screen')
       setDeviceId(revokedId)
+      setReason(result?.reason || '')
       setStatus('denied')
     })
 
@@ -301,11 +340,11 @@ export function AuthGate({ children }) {
       // shown — the screen stays on "Checking access…" until the live check
       // answers. The live check below always runs and overrides the cache.
       if (cached !== null && !expired) {
-        setStatus(cached.allowed ? 'allowed' : 'denied')
+        applyResult(cached)
       }
 
       checkAccessOnline()
-        .then(result => setStatus(result.allowed ? 'allowed' : 'denied'))
+        .then(result => applyResult(result))
         .catch(() => {
           if (cached === null) {
             // No cache and the check failed — fail open
@@ -322,7 +361,8 @@ export function AuthGate({ children }) {
       // Offline — use cache only
       if (cached !== null) {
         console.log('[re-former auth] Offline — using cached result:', cached.allowed ? 'allowed' : 'denied', expired ? '(expired)' : '')
-        setStatus(expired ? 'verify' : cached.allowed ? 'allowed' : 'denied')
+        if (expired) setStatus('verify')
+        else applyResult(cached)
       } else {
         // No cache, no network (fresh install offline) — fail open
         console.warn('[re-former auth] Offline with no cache — failing open')
@@ -330,7 +370,7 @@ export function AuthGate({ children }) {
       }
       // The online listener re-checks as soon as connectivity returns
     }
-  }, [])
+  }, [applyResult])
 
   // While on the "Connect to Verify" screen, retry automatically the moment
   // the network comes back.
@@ -341,9 +381,8 @@ export function AuthGate({ children }) {
   }, [status, verifyNow])
 
   if (status === 'loading') return <LoadingScreen />
-  if (status === 'denied')  return <LockScreen deviceId={deviceId} />
-  if (status === 'verify')  return <VerifyScreen onCheck={verifyNow} checking={verifying} />
+  if (status === 'denied')  return <LockScreen deviceId={deviceId} reason={reason} />
+  if (status === 'verify')  return <VerifyScreen deviceId={deviceId} onCheck={verifyNow} checking={verifying} />
   return children
 }
-
 

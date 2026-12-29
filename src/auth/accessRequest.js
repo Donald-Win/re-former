@@ -8,7 +8,7 @@ const tidy = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, ma
 
 // Returns one of:
 // { result: 'sent' } | { result: 'cooldown', seconds } | { result: 'offline' }
-// | { result: 'invalid' } | { result: 'failed' }
+// | { result: 'invalid' } | { result: 'rateLimited' } | { result: 'failed' }
 export async function sendAccessRequest({ company, name, location }) {
   const body = {
     company: tidy(company, LIMITS.company),
@@ -33,6 +33,7 @@ export async function sendAccessRequest({ company, name, location }) {
       return { result: 'sent' }
     }
     if (res.status === 400) return { result: 'invalid' }
+    if (res.status === 429) return { result: 'rateLimited' }
     return { result: 'failed' }
   } catch {
     return { result: 'offline' }

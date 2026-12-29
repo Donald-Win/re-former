@@ -167,6 +167,7 @@ const formDefinitions = {
   '360S014EO': { name: 'As-built Transformer ICP Change Form',                            fileName: '360S014EO.pdf' },
   '360S014EP': { name: 'As-built Protection Relay Record',                                fileName: '360S014EP.pdf' },
   '360S014EQ': { name: 'Commissioning Conductor Tension Method & Results/Run Form',       fileName: '360S014EQ.pdf' },
+  'LFI':       { name: 'Line Fault Indicator Record (LM2SAT, PM3SAT, PM6SAT, PM9SAT)', fileName: null, wizard: true },
   '360S014ER': { name: 'As-built Line Fault Indicator Record LM2SAT',                     fileName: '360S014ER.pdf' },
   '360S014ES': { name: 'As-built Line Fault Indicator Record PM3SAT',                     fileName: '360S014ES.pdf' },
   '360S014ET': { name: 'As-built Line Fault Indicator Record PM6SAT',                     fileName: '360S014ET.pdf' },
