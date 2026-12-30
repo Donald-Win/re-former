@@ -100,3 +100,21 @@
 550.1 749.6 Page 2 of 2
 559.8 35.4 Document owner: Head of Design and Asset information
 569.0 35.4 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+--- graphics page 1
+stroke fill=["#000000"] stroke=["#000000"] lw=0.5 bbox=348.7,98.5,348.7,98.7 pts=2
+stroke fill=["#000000"] stroke=["#000000"] lw=0.5 bbox=348.7,98.7,348.7,118.2 pts=2
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,772.1,517.3,841.9 pts=4
+--- graphics page 2
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,571.3,83.3,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572.8,84.8,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572.8,84.8,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572.8,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,571.3,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,572,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,571.3,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,571.3,84,595.3 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=1 bbox=0,571.3,84,595.3 pts=4

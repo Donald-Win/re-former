@@ -106,3 +106,16 @@
 818.0 42.6 Disclaimer:
 818.0 81.9 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
 818.0 514.5 Page 2 of 2
+--- graphics page 1
+stroke fill=["#000000"] stroke=["#414042"] lw=0.5 bbox=42.5,793.7,552.8,793.7 pts=2
+stroke fill=["#ffffff"] stroke=["#000000"] lw=0.8 bbox=51.7,465.7,105.5,519.5 pts=5
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=279,262.9,282,265.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=282,257.9,288,265.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=186,278.9,189,281.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=189,273.9,195,281.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=265,373.9,268,376.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=268,368.9,274,376.9 pts=3
+stroke fill=["#0014a0"] stroke=["#121212"] lw=1.4 bbox=142.5,555.4,242.5,555.4 pts=3
+fillStroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.2 bbox=135,547.9,150,562.9 pts=5
+--- graphics page 2
+stroke fill=["#000000"] stroke=["#414042"] lw=0.5 bbox=42.5,793.7,552.8,793.7 pts=2

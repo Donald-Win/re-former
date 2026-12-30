@@ -123,3 +123,20 @@
 802.9 49.6 Document owner: Head of Design and Asset information
 812.1 49.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
 822.6 513.3 Page 2 of 2
+--- graphics page 1
+stroke fill=["#00b050"] stroke=["#00b050"] lw=1 bbox=306,487.9,322,496.1 pts=4
+stroke fill=["#ff0000"] stroke=["#ff0000"] lw=1 bbox=306,479.8,322,487.9 pts=4
+stroke fill=["#00b050"] stroke=["#00b050"] lw=1 bbox=274.6,487.9,290.6,496.1 pts=4
+stroke fill=["#ff0000"] stroke=["#ff0000"] lw=1 bbox=274.6,479.8,290.6,487.9 pts=4
+stroke fill=["#00b050"] stroke=["#00b050"] lw=1 bbox=241.5,487.9,257.5,496.1 pts=4
+stroke fill=["#ff0000"] stroke=["#ff0000"] lw=1 bbox=241.5,479.8,257.5,487.9 pts=4
+stroke fill=["#ffffff"] stroke=["#000000"] lw=1.5 bbox=314.2,355.9,314.2,623.7 pts=2
+stroke fill=["#ffffff"] stroke=["#000000"] lw=1.5 bbox=249.7,356.4,249.7,624.1 pts=2
+stroke fill=["#ffffff"] stroke=["#000000"] lw=1.5 bbox=282,355.9,282,623.7 pts=2
+stroke fill=["#ffffff"] stroke=["#c55a11"] lw=4.5 bbox=240,364.9,324.7,364.9 pts=2
+stroke fill=["#ffffff"] stroke=["#c55a11"] lw=4.5 bbox=240,511.6,324.7,511.6 pts=2
+stroke fill=["#ffffff"] stroke=["#c55a11"] lw=4.5 bbox=240,616.3,324.7,616.3 pts=2
+fill fill=["#ffffff"] stroke=["#000000"] lw=0 bbox=328.1,359.9,371.2,371.9 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=0 bbox=327.6,506,370.7,518 pts=4
+fill fill=["#ffffff"] stroke=["#000000"] lw=0 bbox=326.8,610.4,369.8,622.4 pts=4
+--- graphics page 2

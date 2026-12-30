@@ -159,3 +159,19 @@
 565.4 35.4 Document owner: Asset Information Manager
 574.8 35.4 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
 574.8 727.8 Page 3 of 3
+--- graphics page 1
+stroke fill=["#000000"] stroke=["#414042"] lw=0.5 bbox=42.5,794.9,552.8,794.9 pts=2
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=45,343.9,48,346.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=48,338.9,54,346.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=155,442.9,158,445.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=158,437.9,164,445.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=155,457.9,158,460.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=158,452.9,164,460.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=254,662.9,257,665.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=257,657.9,263,665.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=135,563.9,138,566.9 pts=3
+stroke fill=["#0014a0"] stroke=["#0014a0"] lw=1.5 bbox=138,558.9,144,566.9 pts=3
+--- graphics page 2
+stroke fill=["#000000"] stroke=["#414042"] lw=0.5 bbox=35.5,545.7,808,545.7 pts=2
+--- graphics page 3
+stroke fill=["#000000"] stroke=["#414042"] lw=0.5 bbox=35.5,548.5,808,548.5 pts=2
