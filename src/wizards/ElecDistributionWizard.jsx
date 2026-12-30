@@ -19,7 +19,9 @@ import { useDraftPicker } from '../shared/useDraftPicker'
 import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014EB'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateEbPdf = createWorkerGenerator('ElecDistributionPdfGenerator', 'generateEbPdf')
 
 const EB_ORANGE = APP_ACCENT
@@ -102,7 +104,7 @@ export default function ElecDistributionWizard({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EB', formLabel: 'Elec Distribution Record',
+    formKey: FORM_KEY, formLabel: 'Elec Distribution Record',
     d, step, photos, accent: EB_ORANGE,
   })
 
@@ -113,6 +115,8 @@ export default function ElecDistributionWizard({ onClose }) {
     const rows = prev.cableRows.map((r, idx) => idx === i ? { ...r, [k]: v } : r)
     return { ...prev, cableRows: rows }
   })
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -130,9 +134,8 @@ export default function ElecDistributionWizard({ onClose }) {
     !d.signed           && 'Signature',
   ].filter(Boolean)
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EB', { plan: EB_SAMPLE_PLAN })
-  const { clearDraft: clearFormDraft } = useDraft('360S014EB', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EB', setD, setStep, setPhotos, maxStep: EB_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY, { plan: EB_SAMPLE_PLAN })
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: EB_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
@@ -229,7 +232,7 @@ export default function ElecDistributionWizard({ onClose }) {
         // 3 — Dimensioned Plan
         <div key="s3">
           <SectionHead label="Dimensioned Plan" sub="Include the north arrow in the circle. Dimension cables at right angles to known reference points." accent={EB_ORANGE} />
-          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey="360S014EB" accent={EB_ORANGE} />
+          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey={FORM_KEY} accent={EB_ORANGE} />
         </div>
       )
 
@@ -262,7 +265,7 @@ export default function ElecDistributionWizard({ onClose }) {
 
         <WizardShell
           title="AS-Built Elec. Distribution"
-          formNumber="360S014EB"
+          formNumber={FORM_KEY}
           headerIcon={<Zap size={20} color="#fff" />}
           steps={EB_STEPS}
           step={step}
@@ -291,4 +294,5 @@ export default function ElecDistributionWizard({ onClose }) {
     </>
   )
 }
+
 

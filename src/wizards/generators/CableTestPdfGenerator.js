@@ -17,8 +17,7 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { drawPlan } from '../../shared/planPdf'
@@ -154,9 +153,7 @@ export function flowText(wrap, text, lines) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateElPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
   const [p1, p2]      = pdfDoc.getPages()
   const draw1         = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)
   const draw2         = createPageDrawer(p2, font, DEFAULT_INK, A4_HEIGHT)
@@ -179,3 +176,4 @@ export async function generateElPdf(d, photos = []) {
 
   return new Uint8Array(await pdfDoc.save())
 }
+

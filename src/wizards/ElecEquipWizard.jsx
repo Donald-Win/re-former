@@ -17,7 +17,9 @@ import { JobDetailsStep } from '../shared/JobDetailsStep'
 import { usePdfGenerate } from '../shared/usePdfGenerate'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014EE'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateEEPdf = createWorkerGenerator('ElecEquipPdfGenerator', 'generateEEPdf')
 
 const W_PURPLE = APP_ACCENT
@@ -75,7 +77,7 @@ function ElecEquipWizard({ onClose = () => {} }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EE', formLabel: 'Elec Equipment Record',
+    formKey: FORM_KEY, formLabel: 'Elec Equipment Record',
     d, step, photos, accent: W_PURPLE,
   })
 
@@ -129,6 +131,8 @@ function ElecEquipWizard({ onClose = () => {} }) {
       : p
   )
 
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -138,9 +142,8 @@ function ElecEquipWizard({ onClose = () => {} }) {
     )
   }
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EE')
-  const { clearDraft: clearFormDraft } = useDraft('360S014EE', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EE', setD, setStep, setPhotos, maxStep: EE_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY)
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: EE_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
@@ -408,7 +411,7 @@ function ElecEquipWizard({ onClose = () => {} }) {
 
         <WizardShell
           title="AS-Built Electrical Equipment Record"
-          formNumber="360S014EE"
+          formNumber={FORM_KEY}
           headerIcon={<FileText size={22} color="#fff" style={{ flexShrink: 0 }} />}
           steps={EE_STEPS}
           step={step}
@@ -442,3 +445,4 @@ function ElecEquipWizard({ onClose = () => {} }) {
 }
 
 export default ElecEquipWizard
+

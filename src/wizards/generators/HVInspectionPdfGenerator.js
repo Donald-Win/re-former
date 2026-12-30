@@ -1,48 +1,23 @@
 /**
- * HVInspectionPdfGenerator.js — PDF generator for 220F028A
+ * HVInspectionPdfGenerator.js: PDF generator for 220F028A
  * (Pre-Commissioning HV Inspection Certificate).
  *
- * EQUIP_TYPES and all check-row arrays are exported so HVInspectionWizard.jsx
- * can import them directly, avoiding duplicate definitions.
+ * Most of the form is a tick grid: 13 equipment-type columns by about 40 check rows,
+ * across two pages. GRIDS holds the row and column positions for each table. FIELDS
+ * holds the few individually placed fields (page 1 title, page 2 "Other" labels,
+ * page 3 sign-off block).
  *
- * This form is mostly one big tick-grid (13 equipment-type columns × ~40
- * check rows across two pages), which is exactly the case that doesn't
- * benefit from the single-field FIELDS model — there's no calibration win
- * to be had naming 500+ individual cells when the whole grid only needs a
- * handful of shared column positions and per-section row positions. Those
- * stay as small loops reading from GRIDS, structured the same way as every
- * other generator's repeating tables.
+ * Check definitions and equipment types come from HVInspectionChecks.js, which the
+ * wizard also imports.
  *
- * The few genuinely simple, individually-positioned fields (the page 1
- * title, the page 3 signature block, and the three "Other (Specify)"
- * labels) are declared in FIELDS as usual.
+ * Coordinate convention: all Y values are TOP-ORIGIN.
  *
- * PERF_ROW_OFFSET (v2.20.4)
- * ──────────────────────────
- * Operation and Performance checks share one combined row array
- * (GRIDS.operationPerformance.rowY) — Operation occupies the first N rows,
- * Performance starts right after. PERF_ROW_OFFSET used to be a hardcoded
- * `4`, matched by hand to OPERATION_CHECKS' length (which happens to be 4).
- * That's the same silent index-coupling trap that VISUAL_NA/OPERATION_NA/
- * PERFORMANCE_NA were rewritten to avoid in HVInspectionChecks.js: if
- * OPERATION_CHECKS ever gained or lost a row, every Performance tick would
- * silently land one row off from its intended equipment column, with
- * nothing to catch it. PERF_ROW_OFFSET is now derived directly from
- * OPERATION_CHECKS.length, so it can never drift out of sync with the
- * array it depends on.
- *
- * Coordinate convention
- * ─────────────────────
- * All Y values are TOP-ORIGIN (CSS / screen style). renderFields converts
- * them to pdf-lib bottom-origin internally.
- *
- * @param {object} d      – Wizard form state (see HVInspectionWizard.jsx)
- * @param {Array}  photos – Array of { dataUrl: string, name?: string }
+ * @param {object} d      Wizard form state (see HVInspectionWizard.jsx)
+ * @param {Array}  photos Array of { dataUrl: string, name?: string }
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import {
@@ -61,7 +36,7 @@ const getTemplateUrl = () =>
 // Performance rows occupy the lower portion of the combined p2 rowY array,
 // immediately after Operation's rows. Derived from OPERATION_CHECKS.length
 // (rather than hardcoded) so this can never drift out of sync with that
-// array — see the file header for the bug this fixes.
+// array, so the two cannot drift apart.
 const PERF_ROW_OFFSET = OPERATION_CHECKS.length
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -129,9 +104,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateHvPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
 
   const [p1, p2, p3] = pdfDoc.getPages()
   const draw1 = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)

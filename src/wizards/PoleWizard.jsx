@@ -21,7 +21,9 @@ import { JobDetailsStep } from '../shared/JobDetailsStep'
 import { usePdfGenerate } from '../shared/usePdfGenerate'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014EC'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generatePolePdf = createWorkerGenerator('PolePdfGenerator', 'generatePolePdf')
 
 const W_PURPLE = APP_ACCENT
@@ -312,7 +314,7 @@ function PoleRecordWizard({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EC', formLabel: 'Pole Record',
+    formKey: FORM_KEY, formLabel: 'Pole Record',
     d, step, photos, accent: W_PURPLE,
   })
 
@@ -345,6 +347,8 @@ function PoleRecordWizard({ onClose }) {
 
   // ── PDF share ─────────────────────────────────────────────────────────────
 
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -356,9 +360,8 @@ function PoleRecordWizard({ onClose }) {
 
   // ── Shared hooks ──────────────────────────────────────────────────────────
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EC', { plan: POLE_SAMPLE_PLAN })
-  const { clearDraft: clearFormDraft } = useDraft('360S014EC', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EC', setD, setStep, setPhotos, maxStep: W_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY, { plan: POLE_SAMPLE_PLAN })
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: W_STEPS.length - 2 })
 
   // ── Missing-field warnings ────────────────────────────────────────────────
 
@@ -607,16 +610,8 @@ function PoleRecordWizard({ onClose }) {
             <WF label="Address(s) of Service(s) from Pole" v={d.serviceAddresses} set={set('serviceAddresses')} ph="List addresses" />}
           <div style={{ fontWeight:700, fontSize:14, marginBottom:8, color:'#333' }}>Conductors</div>
           {(() => {
-            // NOTE: this predicate must match hasData below EXACTLY (including
-            // c.picker). Before v2.20.2, c.picker was checked in hasData but
-            // NOT here — so a row where the tech had tapped Cu/Ali/Manual but
-            // not yet picked a size (picker set, but level/existing/size/
-            // material/insulation all still blank) was wrongly treated as
-            // "the array's one empty slot". findIndex only ever returns the
-            // FIRST match, so that half-started row stole the slot from the
-            // real new blank row added via "+ Add Another Row", which then
-            // failed both hasData and isFirstEmpty and rendered as null —
-            // the new row silently vanished from the screen.
+            // Keep this predicate identical to hasData below. Both treat a row as blank
+            // only when every field, including picker, is empty.
             const firstEmptyIdx = d.conductors.findIndex(c => !(c.level||c.existing||c.size||c.material||c.insulation||c.picker))
             return d.conductors.map((c, i) => {
               const hasData    = c.level||c.existing||c.size||c.material||c.insulation||c.picker
@@ -698,7 +693,7 @@ function PoleRecordWizard({ onClose }) {
         // 7 — Work Plan
         <div key="7">
           <SectionHead label="Work Plan" sub="Show the previous pole and its number, the new pole, the circuit between them and any LV break positions." accent={W_PURPLE} />
-          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey="360S014EC" accent={W_PURPLE} />
+          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey={FORM_KEY} accent={W_PURPLE} />
         </div>
       )
 
@@ -731,7 +726,7 @@ function PoleRecordWizard({ onClose }) {
 
       <WizardShell
         title="AS-Built Pole Record"
-        formNumber="360S014EC"
+        formNumber={FORM_KEY}
         headerIcon={<PenLine size={22} color="#fff" style={{ flexShrink: 0 }} />}
         steps={W_STEPS}
         step={step}
@@ -766,5 +761,6 @@ function PoleRecordWizard({ onClose }) {
 }
 
 export default PoleRecordWizard
+
 
 

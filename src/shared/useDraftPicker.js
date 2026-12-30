@@ -55,14 +55,8 @@ export function useDraftPicker({
   const openLoad = useCallback(() => { setMode('list'); setOpen(true) }, [])
   const close    = useCallback(() => setOpen(false), [])
 
-  // Identical to the handleDraftLoad found in every wizard — centralised here.
   //
-  // Note: draft.data never has a `photos` key — photos are always stored
-  // separately on `draft.photos` (see draftStore.js's saveDraft), so there
-  // used to be a no-op `const { photos: _, ...formData } = draft.data`
-  // destructure here that looked like it was stripping something out but
-  // never actually matched anything. Spreading draft.data directly is
-  // equivalent and clearer.
+  // Photos live on draft.photos, separate from draft.data.
   // Loading a draft replaces the photos with the draft's own set (even when
   // that set is empty), as the 2.18.1 changelog promises. If the form already
   // has progress, ask first so it isn't overwritten by accident.
@@ -99,4 +93,5 @@ export function useDraftPicker({
 
   return { draftPickerProps, openSave, openLoad }
 }
+
 

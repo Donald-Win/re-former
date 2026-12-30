@@ -29,18 +29,9 @@
  * old lets the OS return an already-locked, still field-accurate position
  * instantly in the common case.
  *
- * Cleanup on unmount (v2.20.3)
- * ─────────────────────────────
- * The Nominatim fetch() is now issued with an AbortController tied to this
- * component's lifetime. If the wizard/step is closed (or this button is
- * otherwise unmounted) while a geocode request is still in flight, the
- * fetch is aborted and the eventual settle/reject is ignored — previously
- * the request ran to completion regardless, and its `.then`/`.catch` still
- * called setState on an unmounted component (a React warning, and a
- * needless network request kept alive after the user had already moved on).
- * A `mountedRef` guard additionally covers the geolocation callback itself,
- * since `getCurrentPosition` has no native cancellation and could still
- * resolve after unmount even with the network layer aborted.
+ * Cleanup on unmount
+ * Aborts an in-flight reverse-geocode request and ignores late geolocation callbacks
+ * once the component has unmounted.
  *
  * Props:
  *   onLocation(fields)  — called with { streetRoad, cityTown, district }
@@ -232,3 +223,4 @@ export function GpsLocationButton({ onLocation, accent = '#6366f1' }) {
     </div>
   )
 }
+

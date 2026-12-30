@@ -1,9 +1,7 @@
 /**
  * AuthGate — wraps the entire app and controls access.
  *
- * Drop into App.jsx:
- *   import { AuthGate } from './auth/AuthGate'
- *   return <AuthGate> ... rest of app JSX ... </AuthGate>
+ * Wraps the whole app. App.jsx renders <AuthGate><AsBuiltFormSelector /></AuthGate>.
  */
 
 import React, { useState, useEffect, useCallback } from 'react'
@@ -385,4 +383,5 @@ export function AuthGate({ children }) {
   if (status === 'verify')  return <VerifyScreen deviceId={deviceId} onCheck={verifyNow} checking={verifying} />
   return children
 }
+
 

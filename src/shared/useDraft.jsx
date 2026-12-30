@@ -1,46 +1,21 @@
-// useDraft — wizard autosave & crash-recovery hook.
+// useDraft and useCrashRecovery: autosave and crash recovery for wizards.
 //
-// Autosave slot
-// ─────────────
-// This autosave slot is separate from named drafts (DraftPicker.jsx /
-// draftStore.js). Named drafts are an explicit "save this" action; this slot
-// only exists so an accidental close or crash doesn't lose work the tech
-// never got a chance to save on purpose.
+// Autosave uses its own IndexedDB store, separate from named drafts (draftStore.js),
+// so an accidental close or crash doesn't lose work that was never saved on purpose.
 //
-// Split writes
-// ────────────
-// Text/step and photos are written to two IndexedDB keys:
-//   `<formKey>`          — { step, data, savedAt }  (written after changes to d or step)
-//   `<formKey>:photos`   — the photos array          (written only when photos change)
-// readAutosave() merges both back, and falls back to the old combined shape
-// (`main.photos`) for slots written before the split.
+// Text/step and photos are written to two keys: `<formKey>` (step and data) and
+// `<formKey>:photos`. Photos are written only when they change. readAutosave() also
+// reads the older combined shape, where photos sat on the main object.
 //
-// Saving when hidden (v2.39.1)
-// ─────────────────────────────
-// Both writes are debounced by 1.5s. If the app goes to the background (or the
-// page is hidden) before the timer fires, iOS may suspend it and the pending
-// change is lost. A pending change is now written immediately when that
-// happens. Each write is tracked with a dirty flag, so nothing is written when
-// nothing has changed.
+// Writes are debounced by AUTOSAVE_DEBOUNCE_MS. A pending write is flushed at once
+// when the app is hidden, because iOS can suspend it before the timer fires.
+// clearDraft() also clears the dirty flags, so a timer already pending can't
+// recreate a slot that was cleared after a successful share.
 //
-// clearDraft (v2.39.1)
-// ────────────────────
-// clearDraft() also clears the dirty flags, so a timer that was already
-// pending cannot bring back a slot that was just cleared after a successful
-// share.
+// Autosave starts once the tech has moved past step 0 or attached a photo.
 //
-// Two hooks, one storage backend:
-//   useDraft(formKey, d, step, photos)
-//     Call from every wizard. Writes the current form state and returns
-//     { clearDraft }. Wizards call clearDraft() after a successful PDF share.
-//
-//   useCrashRecovery({ formKey, setD, setStep, setPhotos, maxStep })
-//     Call once per wizard. Reads any autosave slot on mount and exposes
-//     { available, step, photos, savedAt, restore, discard } for
-//     <CrashRecoveryBanner>.
-//
-// "Meaningful progress" gate: autosave only writes once the tech has moved
-// past step 0 or attached a photo.
+// useDraft(formKey, d, step, photos)      -> { clearDraft }
+// useCrashRecovery({ formKey, setD, setStep, setPhotos, maxStep }) -> state for <CrashRecoveryBanner>
 
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { createStore, get, set, del } from 'idb-keyval'
@@ -299,3 +274,4 @@ export function useCrashRecovery({ formKey, setD, setStep, setPhotos, maxStep })
     discard,
   }
 }
+

@@ -43,7 +43,7 @@ import { EARTH_LAYOUT } from './planLayouts'
  * and snapping makes it easy to put an end back on the same spot.
  */
 
-// ── Layout of the printed plan box on 360S014EJ (A4 portrait) ───────────────
+// ── Default plan box (360S014EJ). Other forms use planLayouts.js ────────────────
 // Measured from the form's light-blue grid. `x`/`y` are the box's top-left
 // in top-origin PDF points; NORTH is the printed circle ("Include North arrow
 // in circle"), relative to the box.
@@ -90,7 +90,7 @@ export const LINE_WEIGHTS = [
 // are always exactly `r`. fillOpacity: a light tint for rectangle and circle;
 // the dot is solid (it's a marker for a joint or an earth rod, not an area),
 // and a fixed size so it can't be resized by accident when you try to select
-// or move it. It's 150% of the original dot size.
+// or move it.
 export const POINT_KINDS = [
   { id: 'rect',   label: 'Rectangle', shape: 'square', r: 6,    fillOpacity: 0.2 },
   { id: 'circle', label: 'Circle',    shape: 'circle', r: 6,    fillOpacity: 0.2 },
@@ -777,5 +777,6 @@ export function northGeometry(deg, L = EARTH_LAYOUT) {
   const rad150 = (150 * Math.PI) / 180
   return { head, tail, wings: [wing(rad150), wing(-rad150)], label: at(NORTH.r + 7) }
 }
+
 
 

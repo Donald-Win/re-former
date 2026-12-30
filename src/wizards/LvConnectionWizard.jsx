@@ -19,7 +19,9 @@ import { useDraftPicker } from '../shared/useDraftPicker'
 import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014EA'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateEaPdf = createWorkerGenerator('LvConnectionPdfGenerator', 'generateEaPdf')
 
 const LV_TEAL   = APP_ACCENT
@@ -67,12 +69,14 @@ export default function LvConnectionWizard({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EA', formLabel: 'LV Connection Record',
+    formKey: FORM_KEY, formLabel: 'LV Connection Record',
     d, step, photos, accent: LV_TEAL,
   })
 
   const { pdfBytes, pdfBlobUrl, triggerGenerate, clearPdf, buildPreviewContent } =
     usePdfGenerate(generateEaPdf)
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -91,9 +95,8 @@ export default function LvConnectionWizard({ onClose }) {
     !d.signed           && 'Signature',
   ].filter(Boolean)
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EA', { plan: LV_SAMPLE_PLAN })
-  const { clearDraft: clearFormDraft } = useDraft('360S014EA', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EA', setD, setStep, setPhotos, maxStep: LV_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY, { plan: LV_SAMPLE_PLAN })
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: LV_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
@@ -160,7 +163,7 @@ export default function LvConnectionWizard({ onClose }) {
         // 3 — Dimensioned Plan
         <div key="s3">
           <SectionHead label="Dimensioned Plan" sub="Include the north arrow in the circle. Show any change in direction and duct ends, and label which side any LV open point connection is made to." accent={LV_TEAL} />
-          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey="360S014EA" accent={LV_TEAL} />
+          <PlanSketchStep plan={d.plan} onChange={p => set('plan', p)} formKey={FORM_KEY} accent={LV_TEAL} />
         </div>
       )
 
@@ -193,7 +196,7 @@ export default function LvConnectionWizard({ onClose }) {
 
         <WizardShell
           title="AS-Built LV Connection"
-          formNumber="360S014EA"
+          formNumber={FORM_KEY}
           headerIcon={<Zap size={20} color="#fff" />}
           steps={LV_STEPS}
           step={step}
@@ -222,4 +225,5 @@ export default function LvConnectionWizard({ onClose }) {
     </>
   )
 }
+
 

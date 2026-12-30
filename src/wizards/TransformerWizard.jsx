@@ -17,7 +17,9 @@ import { JobDetailsStep } from '../shared/JobDetailsStep'
 import { usePdfGenerate } from '../shared/usePdfGenerate'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014EG'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateTransformerPdf = createWorkerGenerator('TransformerPdfGenerator', 'generateTransformerPdf')
 
 const W_PURPLE = APP_ACCENT
@@ -114,7 +116,7 @@ function TransformerWizardApp({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EG', formLabel: 'Transformer Record',
+    formKey: FORM_KEY, formLabel: 'Transformer Record',
     d, step, photos, accent: G,
   })
 
@@ -133,6 +135,8 @@ function TransformerWizardApp({ onClose }) {
   })
 
   // ── PDF share ─────────────────────────────────────────────────────────────
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -143,9 +147,8 @@ function TransformerWizardApp({ onClose }) {
   }
 
   // ── Shared hooks ──────────────────────────────────────────────────────────
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EG')
-  const { clearDraft: clearFormDraft } = useDraft('360S014EG', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EG', setD, setStep, setPhotos, maxStep: T_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY)
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: T_STEPS.length - 2 })
 
   const missingFields = [
     !d.pcoWONo    && 'PCo W/O No.',
@@ -361,7 +364,7 @@ function TransformerWizardApp({ onClose }) {
 
       <WizardShell
         title="AS-Built Transformer Record"
-        formNumber="360S014EG"
+        formNumber={FORM_KEY}
         headerIcon={<FileText size={22} color="#fff" style={{ flexShrink: 0 }} />}
         headerBadge={scheme.label || null}
         steps={T_STEPS}
@@ -405,3 +408,4 @@ function TransformerWizardApp({ onClose }) {
 }
 
 export default TransformerWizardApp
+

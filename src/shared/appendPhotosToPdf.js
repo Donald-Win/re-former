@@ -1,70 +1,17 @@
 /**
- * appendPhotosToPdf
+ * appendPhotosToPdf: appends one A4 page per photo to a pdf-lib document.
  *
- * Appends one page per photo to an existing pdf-lib PDFDocument.
+ * Photos flagged `normalized: true` (set by PhotoAttachStep at attach time: already
+ * resized, JPEG, orientation-corrected) are embedded as they are. Any other photo goes
+ * through decode, resize, canvas redraw (which bakes in EXIF orientation) and re-encode.
+ * If the fast path fails for one photo, that photo falls back to the full pipeline.
  *
- * EXIF orientation is normalised by drawing through a canvas before
- * embedding — this bakes the correct pixel orientation into the JPEG
- * regardless of what the camera wrote into EXIF. pdf-lib's embedJpg has no
- * concept of EXIF rotation at all, so any photo embedded without this step
- * would come out sideways/upside-down in the PDF if its camera wrote a
- * rotation tag.
+ * Portrait photos go on portrait pages and landscape photos on landscape pages.
+ * Works on the main thread (HTMLImageElement) and in workers (createImageBitmap and
+ * OffscreenCanvas). Photos are processed one at a time, with a yield between each.
  *
- * Orientation rules (using EXIF-corrected display dimensions):
- *   - Portrait image  (h >= w) → portrait A4 page  (595 × 842 pt)
- *   - Landscape image (w  > h) → landscape A4 page (842 × 595 pt)
- *
- * Two paths — skip re-processing already-normalized photos (v2.20.6)
- * ──────────────────────────────────────────────────────────────────
- * Every photo used to go through the full decode → resize → canvas-draw →
- * re-encode pipeline here, every time a PDF was generated — even though
- * PhotoAttachStep.jsx (see that file) already does exactly this same work
- * once, at attach time, before a photo ever enters wizard state. That meant
- * every photo was silently reprocessed a second time: extra CPU work per
- * generation, and a second lossy JPEG encode compounding artifacts on an
- * image that had already been compressed once.
- *
- * PhotoAttachStep.jsx tags each photo with `normalized: true/false`
- * depending on whether its own canvas pass actually succeeded (see that
- * file's doc comment for the full contract). This file now branches on
- * that flag:
- *
- *   normalized: true  → FAST PATH. The photo is already the correct size,
- *     already JPEG, and already has correct orientation baked into its
- *     pixels. The bytes are embedded as-is with pdfDoc.embedJpg — no
- *     decode, no canvas, no re-encode. Dimensions for page-sizing come
- *     straight from the embedded image object (embeddedImg.scale(1)),
- *     so nothing is drawn to a canvas at all for this path.
- *
- *   normalized: false (or missing) → DEFENSIVE PATH, unchanged from
- *     before. Used for PhotoAttachStep's compression-failure fallback
- *     (a raw, unprocessed file that may still carry an EXIF rotation
- *     tag and may still be oversized), and for any photo saved by an
- *     older version of the app that predates the `normalized` flag
- *     entirely (missing is treated the same as false — the safe,
- *     conservative default). Runs the full load/resize/canvas-draw/
- *     re-encode pipeline exactly as before.
- *
- * If the fast path's embed ever throws for any reason, it falls through to
- * the defensive path for that one photo rather than dropping it.
- *
- * OffscreenCanvas / Worker support
- * ─────────────────────────────────
- * Only the defensive path touches a canvas at all, so this only matters
- * for photos taking that path. When running inside a Web Worker (where
- * `document` is undefined) the helper automatically uses:
- *   • createImageBitmap()   — instead of HTMLImageElement
- *   • new OffscreenCanvas() — instead of document.createElement('canvas')
- *   • canvas.convertToBlob() — instead of canvas.toDataURL()
- * On the main thread the original DOM-based path is used unchanged.
- *
- * Photos are processed SEQUENTIALLY so that the CPU-heavy canvas
- * operations don't all run at the same time and freeze the thread.
- * A short setTimeout(0) yield is inserted between each image to give
- * the browser / worker a chance to handle other events.
- *
- * @param {PDFDocument} pdfDoc  – pdf-lib PDFDocument to mutate in place
- * @param {Array}       photos  – array of { dataUrl: string, name?: string, normalized?: boolean }
+ * @param {PDFDocument} pdfDoc  pdf-lib PDFDocument to mutate in place
+ * @param {Array}       photos  array of { dataUrl: string, name?: string, normalized?: boolean }
  */
 
 const MAX_PHOTO_PX = 1600   // longest edge cap — reduces file size significantly (defensive path only)
@@ -72,9 +19,7 @@ const MAX_PHOTO_PX = 1600   // longest edge cap — reduces file size significan
 // JPEG_QUALITY (defensive path only)
 // ────────────────────────────────────
 // Only used by the defensive path below — the fast path never re-encodes
-// anything, so this has no effect on the common case at all. Kept at 0.9
-// (raised from an original 0.75/0.92 history) so the rare photo that does
-// still need this pass isn't degraded more than necessary.
+// anything, so this has no effect on the common case at all. Kept at 0.9.
 const JPEG_QUALITY = 0.9
 
 // ── Environment detection ─────────────────────────────────────────────────────
@@ -260,3 +205,4 @@ export async function appendPhotosToPdf(pdfDoc, photos) {
     page.drawImage(embedded, { x, y, width: drawW, height: drawH })
   }
 }
+

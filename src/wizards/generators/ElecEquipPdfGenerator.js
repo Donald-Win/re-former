@@ -6,12 +6,8 @@
  *   Page 1 — main equipment record  (portrait A4,  595 × 842 pt)
  *   Page 2 — multi-item table       (landscape A4, 842 × 595 pt)
  *
- * The original "lookup the position for the current value" pattern used for
- * equipment type / type of change / ownership (one shared map, looked up by
- * d.equipmentType etc.) is expressed here the same way as every other
- * checkbox on the form: one named field per option, each checking
- * `d.fieldName === 'Option'`. Same outcome, consistent with the rest of the
- * codebase, and each option can be moved/recalibrated independently.
+ * Each option is its own named field, checking `d.fieldName === 'Option'`, so options
+ * can be moved or recalibrated independently.
  *
  * The equipment rating table (up to 5 rows) and the page 2 multi-item table
  * stay as small loops reading from GRIDS — see
@@ -29,8 +25,7 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 
@@ -160,9 +155,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateEEPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
   const pages         = pdfDoc.getPages()
   const p1            = pages[0]
   const p2            = pages.length > 1 ? pages[1] : null
@@ -197,5 +190,4 @@ export async function generateEEPdf(d, photos = []) {
 
   return new Uint8Array(await pdfDoc.save())
 }
-
 

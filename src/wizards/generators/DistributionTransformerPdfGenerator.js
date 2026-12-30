@@ -1,75 +1,29 @@
 /**
- * DistributionTransformerPdfGenerator.js — PDF generator for 220F028B
+ * DistributionTransformerPdfGenerator.js: PDF generator for 220F028B
  * (Distribution Transformer Commissioning Certificate).
  *
- * Template: forms/220F028B.pdf
- *   Page 1 — Header, sections a, b, c
- *   Page 2 — Sections d, e, f, g, h
- *   Page 3 — Sections i, j, k, l
- *   Page 4 — Document control (not written to)
+ * Template pages: 1 = header and sections a to c; 2 = sections d to h;
+ * 3 = sections i to l; 4 = document control (not written to).
  *
- * ── Declarative fields ───────────────────────────────────────────────────────
- * Every simple, named field (header text, checkboxes, the signature, etc.)
- * is defined ONCE in the FIELDS object below: coordinates, alignment, type,
- * and the value to draw all live together in a single object. To change a
- * field — move it, switch it between left/centre/right alignment, change
- * its font size — edit that one object; nothing else needs to change.
- * renderFields() (src/shared/pdfFieldRenderer.js) turns each entry into the
- * matching draw call.
+ * FIELDS holds every named field, with position, alignment, type and value together.
+ * GRIDS holds the column and row positions of the repeating tables (sections f, i, k).
+ * Those tables are drawn with the grid and matrix helpers, because each row needs
+ * its own pass or fail mark.
  *
- * Repeating-row tables (the circuit grids in sections f/i, and the LV open
- * point list in section k) are NOT single named fields — they're the same
- * handful of column/row positions applied across a variable number of data
- * rows, plus per-row pass/fail logic. Those stay as small procedural loops
- * further down, reading their column/row constants from GRIDS instead of
- * FIELDS. Each cell still gets the same alignment control as a regular
- * field though: section k uses renderGridRow() (named columns — each can
- * have its own align/type), and sections f/i use renderMatrixRow() (one
- * shared alignment for every circuit's value cell in a row, via
- * GRIDS.sectionF.valueAlign / GRIDS.sectionI.valueAlign).
- *
- * Range-checking / row-status logic
- * ──────────────────────────────────
- * voltRowStatus() and phasingRowStatus() — which decide whether a
- * measurement row gets a tick, a cross, or nothing — are imported from
- * ./DistributionTransformerLimits rather than defined here. That file is
- * also imported by DistributionTransformerWizard.jsx for the wizard's live
- * in-form tick/cross feedback. Previously this generator defined its own
- * local copies of these two functions with the same thresholds duplicated
- * by hand — harmless while the numbers matched, but a latent bug: any
- * future tweak to a range/limit would need to be made in two places, and
- * nothing would catch it if only one got updated. Importing from the
- * shared file makes it structurally impossible for the wizard's live
- * feedback and the PDF's tick/cross marks to drift apart.
+ * Tick and cross status comes from DistributionTransformerLimits.js, which the wizard
+ * also imports.
  *
  * Data shape (wizard state)
- * ─────────────────────────
- * Section f:  d.fCircuits  — Array<{ rw, wb, br, rn, wn, bn }>
- *             d.fTapSetting — string
+ *   Section f: d.fCircuits (Array<{ rw, wb, br, rn, wn, bn }>), d.fTapSetting (string)
+ *   Section i: d.iCircuits (Array<{ r1r2, w1w2, b1b2, neutral }>)
+ * The template has 4 circuit columns; only the first 4 circuits are written. Neither
+ * circuit stores a confirmed flag. Each measurement row gets a tick when every entered
+ * value is in range, an X when any is out of range, and nothing when empty.
  *
- * Section i:  d.iCircuits  — Array<{ r1r2, w1w2, b1b2, neutral }>
- *
- * The PDF template has 4 circuit columns; only the first 4 circuits are written.
- * Neither circuit object stores a confirmed flag — each measurement row gets
- * its own tick/cross computed at generation time from the values actually
- * entered across all circuits for that row (see voltRowStatus /
- * phasingRowStatus below): tick when every entered value is in range,
- * 'X' when any is out of range, nothing when the row is empty.
- *
- * Coordinate convention
- * ─────────────────────
- * All Y values are TOP-ORIGIN (CSS / screen style). createPageDrawer /
- * renderFields convert them to pdf-lib bottom-origin internally.
+ * Coordinate convention: all Y values are TOP-ORIGIN.
  */
 
-import { PDFDocument } from 'pdf-lib'
-import {
-  embedAppFont,
-  fetchPdfTemplate,
-  createPageDrawer,
-  DEFAULT_INK,
-  A4_HEIGHT,
-} from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow, renderMatrixRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { voltRowStatus, phasingRowStatus } from './DistributionTransformerLimits'
@@ -235,9 +189,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateB28Pdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
 
   const [p1, p2, p3] = pdfDoc.getPages()
   const draw1 = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)

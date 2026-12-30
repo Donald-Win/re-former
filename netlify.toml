@@ -1,7 +1,6 @@
 [build]
-  # index.html and manifest.json are now shared with the GitHub Pages build
-  # (see index.html's %BASE_URL% and manifest.json's relative paths) —
-  # no more `cp` swap step needed here.
+  # index.html and manifest.json are shared with the GitHub Pages build.
+  # Both use relative paths, so one set of files serves both targets.
   command = "npm test && BASE_PATH=/ npm run build"
   publish = "dist"
   ignore = "[ \"$BRANCH\" = \"dev\" ]"
@@ -14,3 +13,4 @@
   from = "/*"
   to = "/index.html"
   status = 200
+

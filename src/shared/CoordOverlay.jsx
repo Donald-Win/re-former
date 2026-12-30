@@ -7,9 +7,7 @@
 // Every value this tool reports is the TOP-ORIGIN "cssY" value expected by
 // every drawing helper in pdfDrawUtils.js (t, tc, tr, ck, circ, tWrap) — i.e.
 // you can paste it straight into a generator's LAYOUT object with NO further
-// conversion. (Older versions of this tool reported pdf-lib's raw
-// BOTTOM-origin Y, requiring a manual conversion step that was easy to skip
-// or get wrong.)
+// conversion.
 //
 // ── Alignment modes ───────────────────────────────────────────────────────────
 // Pick a mode before tapping. The snippet you copy is a ready-to-paste entry
@@ -660,4 +658,5 @@ function NumberBadge({ x, y, n, color }) {
     </div>
   )
 }
+
 

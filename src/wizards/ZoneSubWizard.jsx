@@ -16,6 +16,8 @@ import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
 import { APP_ACCENT, WIZARD_COLORS } from '../shared/constants'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
+const FORM_KEY = '360S014EF'
+
 // ── PDF generation runs off the main thread via the shared PDF worker ────────
 const generateEfPdf = createWorkerGenerator('ZoneSubPdfGenerator', 'generateEfPdf')
 
@@ -87,7 +89,7 @@ function ZoneSubWizard({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014EF', formLabel: 'Zone Sub Equipment Record',
+    formKey: FORM_KEY, formLabel: 'Zone Sub Equipment Record',
     d, step, photos, accent: ACCENT,
   })
 
@@ -113,6 +115,8 @@ function ZoneSubWizard({ onClose }) {
       : [emptyRow()],
   }))
 
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -130,9 +134,8 @@ function ZoneSubWizard({ onClose }) {
     !d.maintenanceApplies && !d.replacementApplies && 'Select at least one work type',
   ].filter(Boolean)
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014EF')
-  const { clearDraft: clearFormDraft } = useDraft('360S014EF', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014EF', setD, setStep, setPhotos, maxStep: EF_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY)
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: EF_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
@@ -252,7 +255,7 @@ function ZoneSubWizard({ onClose }) {
 
       <WizardShell
         title="Zone Substation Equipment Record"
-        formNumber="360S014EF"
+        formNumber={FORM_KEY}
         headerIcon={<Building2 size={22} color="#fff" style={{ flexShrink: 0 }} />}
         steps={EF_STEPS}
         step={step}
@@ -287,3 +290,4 @@ function ZoneSubWizard({ onClose }) {
 }
 
 export default ZoneSubWizard
+

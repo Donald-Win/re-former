@@ -2,12 +2,8 @@
  * TransformerPdfGenerator.js — PDF generator for 360S014EG
  * (AS-Built Transformer Record).
  *
- * Nearly every field on this form comes in an "Issued" / "Removed" pair at
- * mirrored coordinates, and several option-groups (phases, transformer
- * type, tap setting, enclosure type, connection type) were previously
- * expressed as a shared map looked up by the current value. Each option is
- * now its own named field — same outcome as every other form, and each one
- * can be moved or recalibrated independently of its siblings.
+ * Issued and Removed fields sit at mirrored coordinates. Each option is its own named
+ * field, so it can be moved or recalibrated independently.
  *
  * issued()/removed() are small helpers mirroring the original's
  * `d.issued || {}` / `d.removed || {}` fallback, so every "issued"/"removed"
@@ -28,8 +24,7 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 
@@ -103,8 +98,7 @@ export const FIELDS = {
 
     removedConnLVBushing:   { type: 'check', x: 467, y: 327, value: d => removed(d).connectionTypeLV === 'Bushing' },
     removedConnLVCableBox:  { type: 'check', x: 467, y: 344, value: d => removed(d).connectionTypeLV === 'Cable Box' },
-    // NOTE: x:466 (not 467) — matches the original LAYOUT exactly; not a typo
-    // we're free to "fix" since that would shift this one tick visually.
+    // x:466 (not 467) is deliberate: it matches the calibrated position.
     removedConnLVDeadBreak: { type: 'check', x: 466, y: 361, value: d => removed(d).connectionTypeLV === 'Dead Break' },
     removedConnLVResin:     { type: 'check', x: 467, y: 378, value: d => removed(d).connectionTypeLV === 'Resin' },
 
@@ -163,7 +157,7 @@ export const FIELDS = {
     // ── Issued-only technical data ───────────────────────────────────────────────
     issuedVoltTest: { type: 'text', align: 'center', x: 155, width: 170, y: 628, value: d => issued(d).voltTest },
 
-    // Tap setting ellipses — ry is fixed at 6 for every option (matches original)
+    // Tap setting ellipses. ry is fixed at 6 for every option.
     tapMinus10: { type: 'ellipse', cx: 164, cy: 654, rx: 10, ry: 6, value: d => issued(d).tapSetting === '-10' },
     tapMinus75: { type: 'ellipse', cx: 191, cy: 654, rx: 10, ry: 6, value: d => issued(d).tapSetting === '-7.5' },
     tapMinus5:  { type: 'ellipse', cx: 217, cy: 654, rx: 10, ry: 6, value: d => issued(d).tapSetting === '-5' },
@@ -224,9 +218,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateTransformerPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
   const [p1, p2]      = pdfDoc.getPages()
   const draw1         = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)
   const draw2         = createPageDrawer(p2, font, DEFAULT_INK, A4_HEIGHT)

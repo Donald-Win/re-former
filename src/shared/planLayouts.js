@@ -32,7 +32,7 @@ export const POLE_LAYOUT = Object.freeze({
 // outer edge of the grid, which has a short strip of vertical rules above the first
 // full horizontal rule (437.25 pt). The printed north circle is centred at
 // (76.25, 459.0) pt with radius 22.75 pt, i.e. (33.75, 33.0) relative to the box.
-// The box top is unconfirmed: check it on the first test print.
+// TODO: confirm the box top on the first test print.
 export const EB_LAYOUT = Object.freeze({
   box: Object.freeze({ x: 42.5, y: 426, w: 522.5, h: 238 }),
   north: Object.freeze({ cx: 33.75, cy: 33, r: 22.75 }),
@@ -78,3 +78,4 @@ const BY_FORM = {
 export function layoutFor(formKey) {
   return BY_FORM[formKey] || EARTH_LAYOUT
 }
+

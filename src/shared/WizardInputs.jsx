@@ -11,30 +11,18 @@ export const wLbl = {
   textTransform: 'uppercase', letterSpacing: '0.05em',
 }
 
-// ── Input latency mitigation (v2.20.3) ────────────────────────────────────
-// Typing updates local state straight away, so only this one input re-renders
-// per keystroke. The wizard-level set() call (which re-renders the whole step)
-// is debounced by TEXT_DEBOUNCE_MS and flushed on blur.
+// Typing updates local state straight away. The debounced write to the wizard
+// (TEXT_DEBOUNCE_MS) keeps one keystroke from re-rendering the whole step. A
+// pending write is flushed on blur.
 const TEXT_DEBOUNCE_MS = 250
 
-// ── Shared text-field state (v2.39.1) ─────────────────────────────────────
-// Used by both WF and WTA.
+// Shared state for WF and WTA.
 //
-// Two fixes live here:
-//
-// 1. Echo guard. When the debounced write reaches the wizard, the value comes
-//    back down as the `v` prop. Earlier versions copied every change of `v`
-//    into local state, so on a slow device a value that was already out of
-//    date could overwrite characters typed after the write was sent. Now the
-//    prop is only copied in when it differs from the last value this field
-//    sent, which means it came from outside (draft restore, GPS autofill,
-//    dev fill). An outside change also cancels any pending write, so a stale
-//    edit can't overwrite it later.
-//
-// 2. Save when hidden. A pending edit is written immediately when the app
-//    goes to the background, or the page is hidden, or the field unmounts.
-//    Before, a 250ms timer that had not fired yet was lost if iOS suspended
-//    the app.
+// - Outside changes (draft restore, GPS autofill, dev fill) are copied in only when
+//   they differ from the last value this field sent, so a pending write can't
+//   overwrite text typed after it.
+// - A pending edit is written at once when the app is hidden or the field unmounts.
+//   A timer that hasn't fired yet would be lost if iOS suspends the app.
 function useTextField(v, set) {
   const [localValue, setLocalValue] = useState(v || '')
   const debounceRef = useRef(null)
@@ -184,5 +172,36 @@ export function SectionHead({ label, sub, accent = APP_ACCENT }) {
       <div style={{ fontSize: 11, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.07em' }}>{label}</div>
       {sub && <div style={{ fontSize: 11, color: '#888', marginTop: 1 }}>{sub}</div>}
     </div>
+  )
+}
+
+
+// Tick row used on checklist steps. Tapping it toggles `confirmed`.
+export function ConfirmToggle({ label, confirmed, onToggle, accent = APP_ACCENT }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      style={{
+        width: '100%', padding: '11px 14px', borderRadius: 10, marginBottom: 6,
+        border: `2px solid ${confirmed ? accent : '#e5e7eb'}`,
+        background: confirmed ? accent + '12' : '#fff',
+        cursor: 'pointer', fontFamily: 'inherit',
+        display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
+      }}
+    >
+      <span style={{
+        width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
+        background: confirmed ? accent : '#f3f4f6',
+        border: `2px solid ${confirmed ? accent : '#d1d5db'}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 12, color: confirmed ? '#fff' : 'transparent', fontWeight: 700,
+      }}>✓</span>
+      <span style={{
+        fontSize: 13, lineHeight: 1.45,
+        fontWeight: confirmed ? 600 : 400,
+        color: confirmed ? '#111827' : '#374151',
+      }}>{label}</span>
+    </button>
   )
 }

@@ -17,8 +17,7 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { drawPlan } from '../../shared/planPdf'
@@ -127,9 +126,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateEbPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
   const [p1]          = pdfDoc.getPages()
   const draw          = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)
 
@@ -148,5 +145,4 @@ export async function generateEbPdf(d, photos = []) {
 
   return new Uint8Array(await pdfDoc.save())
 }
-
 

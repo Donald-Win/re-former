@@ -22,15 +22,14 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 
 const getTemplateUrl = () =>
   `${import.meta.env.BASE_URL}forms/360S014EF.pdf`
 
-// The original generator used 8pt throughout.
+// All text on this form is 8pt.
 const FS = 8
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -104,9 +103,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateEfPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
   const [p1, p2]      = pdfDoc.getPages()
   const draw1         = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)
   const draw2         = createPageDrawer(p2, font, DEFAULT_INK, A4_HEIGHT)

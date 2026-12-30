@@ -18,8 +18,8 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument, rgb } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, drawSignature, DEFAULT_INK } from '../../shared/pdfDrawUtils'
+import { rgb } from 'pdf-lib'
+import { openFormTemplate, createPageDrawer, drawSignature, DEFAULT_INK } from '../../shared/pdfDrawUtils'
 import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { rowUsed } from '../../shared/distPanelRows'
@@ -169,9 +169,7 @@ export const GRIDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateEiPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
 
   removePrintedSelectors(pdfDoc)
 

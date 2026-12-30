@@ -37,7 +37,7 @@
  * conversion.
  */
 
-import { rgb, StandardFonts } from 'pdf-lib'
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 
 // ── Default ink colour — deep navy, matches premium ballpoint blue ────────────
@@ -121,7 +121,7 @@ export function clearPdfTemplateCache(url) {
   }
 }
 
-// ── Unicode font embedding (v2.22.1) ──────────────────────────────────────────
+// ── Unicode font embedding ──────────────────────────────────────────
 // pdf-lib's built-in StandardFonts.Helvetica only supports WinAnsi encoding,
 // so any character outside it — notably the macron vowels (ā ē ī ō ū) found in
 // many NZ place and road names — makes drawText throw and the whole PDF
@@ -168,6 +168,16 @@ export async function embedAppFont(pdfDoc) {
     console.warn('[pdfDrawUtils] Unicode font unavailable — falling back to Helvetica:', err)
     return pdfDoc.embedFont(StandardFonts.Helvetica)
   }
+}
+
+/**
+ * Loads a blank form template and embeds the app font. This is the start of every generator.
+ * @returns {Promise<{ pdfDoc: PDFDocument, font: PDFFont }>}
+ */
+export async function openFormTemplate(url) {
+  const pdfDoc = await PDFDocument.load(await fetchPdfTemplate(url))
+  const font = await embedAppFont(pdfDoc)
+  return { pdfDoc, font }
 }
 
 // ── PDF page height constant (A4 portrait) ────────────────────────────────────
@@ -571,4 +581,5 @@ export function createPageDrawer(page, font, color = DEFAULT_INK, pageHeight = A
       wrapText(text, maxWidth, font, fontSize),
   }
 }
+
 

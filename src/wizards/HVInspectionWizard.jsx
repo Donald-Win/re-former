@@ -32,7 +32,7 @@ import {
   PERFORMANCE_NA,
 } from './generators/HVInspectionChecks'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateHvPdf = createWorkerGenerator('HVInspectionPdfGenerator', 'generateHvPdf')
 
 const FORM_KEY   = '220F028A'
@@ -265,18 +265,8 @@ export default function HVInspectionWizard({ onClose }) {
   const PHOTO_STEP       = SIG_STEP + 1
   const PREVIEW_STEP     = PHOTO_STEP + 1
 
-  // maxStep: this wizard's step count is DATA-DEPENDENT (it grows with how
-  // many equipment types are selected), so a plain number computed from the
-  // wizard's current, pre-restore state (always `[]` on a fresh mount) would
-  // clamp every restore to the same wrong step regardless of how far the
-  // tech had actually progressed in a given snapshot. Passing a function
-  // instead lets useCrashRecovery resolve the ceiling from the SNAPSHOT's
-  // own selectedEquip — restoring to "Photos" (STEPS.length - 2 relative to
-  // that snapshot's actual equipment count), never landing directly on
-  // PREVIEW_STEP (see useCrashRecovery's doc comment for why: that step has
-  // no data of its own, only a generated PDF that requires an explicit
-  // triggerGenerate() call this restore path never makes, which would
-  // otherwise leave the tech looking at a blank screen).
+  // The photos step's position depends on how many equipment types were selected, so
+  // the ceiling is worked out from the snapshot being restored.
   const crashRecovery = useCrashRecovery({
     formKey: FORM_KEY, setD, setStep, setPhotos,
     maxStep: (snapshotData) => {
@@ -297,7 +287,6 @@ export default function HVInspectionWizard({ onClose }) {
 
   const handleBack = () => setStep(s => Math.max(s - 1, 0))
 
-  // sharePdf is now imported at the top of the file (not lazily) for consistency.
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -437,3 +426,4 @@ export default function HVInspectionWizard({ onClose }) {
     </>
   )
 }
+

@@ -90,31 +90,9 @@ export const OTHER_CHECKS = [
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NOT-APPLICABLE (SHADED) CELL DEFINITIONS  (v2.20.3)
-// ─────────────────────────────────────────────────────────────────────────────
-// These mark which equipment-type columns are shaded/not-applicable for each
-// check row on the printed form — used by HVInspectionWizard.jsx to hide
-// checkboxes that don't apply to a given equipment type from the fill UI.
-//
-// Previously this lived in HVInspectionWizard.jsx as two objects (P1_NA,
-// P2_NA) keyed by raw ARRAY INDEX into VISUAL_CHECKS/OPERATION_CHECKS/
-// PERFORMANCE_CHECKS and EQUIP_TYPES — e.g. `0: [7, 8, 12]` meant "row index
-// 0 is N/A for column indices 7, 8, 12". That's a silent trap: if any of
-// those four arrays above is ever reordered, or a row/column is inserted or
-// removed anywhere but the end, every N/A entry after that point silently
-// shifts to describe the WRONG row or the WRONG equipment column — with no
-// error, just a form that quietly shades (or fails to shade) the wrong
-// cells. PERF_ROW_OFFSET (the "+4" used to read Performance rows out of the
-// same P2_NA object as Operation) was a second, independent place this same
-// index coupling had to be kept in sync by hand.
-//
-// The maps below are keyed by the check's `id` and list the applicable
-// EQUIPMENT TYPE IDS (not array indices) that are N/A for that check — so
-// they stay correct no matter how the arrays above are reordered or edited,
-// and there's no separate offset to maintain for Performance vs Operation.
-// idsAt() below is only used once, at module load, to translate the
-// original index-based data into id-based data — new entries added later
-// should be written directly with equipment ids for clarity.
+// Not-applicable (shaded) cells, keyed by check id, listing the EQUIP_TYPES ids that
+// do not apply. Keyed by id rather than array index, so reordering the check arrays
+// above cannot shift an entry onto the wrong row or column.
 
 const EQUIP_IDS = EQUIP_TYPES.map(e => e.id)
 const idsAt = (...indices) => indices.map(i => EQUIP_IDS[i])
@@ -161,3 +139,4 @@ export const PERFORMANCE_NA = {
   pf11: idsAt(0, 1, 2, 3, 4, 6, 7, 8, 9, 11, 12),
   pf12: idsAt(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
 }
+

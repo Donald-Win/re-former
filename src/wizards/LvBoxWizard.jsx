@@ -16,7 +16,9 @@ import { useDraftPicker } from '../shared/useDraftPicker'
 import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+const FORM_KEY = '360S014ED'
+
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateEdPdf = createWorkerGenerator('LvBoxPdfGenerator', 'generateEdPdf')
 
 const ED_GREEN  = APP_ACCENT
@@ -106,7 +108,7 @@ export default function LvBoxWizard({ onClose }) {
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
-    formKey: '360S014ED', formLabel: 'LV Box Record',
+    formKey: FORM_KEY, formLabel: 'LV Box Record',
     d, step, photos, accent: ED_GREEN,
   })
 
@@ -117,6 +119,8 @@ export default function LvBoxWizard({ onClose }) {
     const rows = prev.boxRows.map((r, idx) => idx === i ? { ...r, [k]: v } : r)
     return { ...prev, boxRows: rows }
   })
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+
   const handleShare = () => {
     const siteId = d.boxRows?.[0]?.equipIdNew || d.boxRows?.[0]?.equipIdOld || ''
     sharePdf(
@@ -134,9 +138,8 @@ export default function LvBoxWizard({ onClose }) {
     !d.signed      && 'Signature',
   ].filter(Boolean)
 
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, '360S014ED')
-  const { clearDraft: clearFormDraft } = useDraft('360S014ED', d, step, photos)
-  const crashRecovery = useCrashRecovery({ formKey: '360S014ED', setD, setStep, setPhotos, maxStep: ED_STEPS.length - 2 })
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY)
+  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: ED_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
@@ -187,7 +190,7 @@ export default function LvBoxWizard({ onClose }) {
 
         <WizardShell
           title="AS-Built LV Box Record"
-          formNumber="360S014ED"
+          formNumber={FORM_KEY}
           headerIcon={<Box size={20} color="#fff" />}
           steps={ED_STEPS}
           step={step}
@@ -216,3 +219,4 @@ export default function LvBoxWizard({ onClose }) {
     </>
   )
 }
+

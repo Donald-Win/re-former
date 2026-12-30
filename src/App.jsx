@@ -149,99 +149,66 @@ const WIZARD_CONFIG = {
   },
 }
 
-// ── Static data (module-level — these never change at runtime) ─────────────────
-const formDefinitions = {
-  '360S014EA': { name: 'As-built Low Voltage Connection Record',                          fileName: '360S014EA.pdf' },
-  '360S014EB': { name: 'As-built Electrical Distribution Record',                         fileName: '360S014EB.pdf' },
-  '360S014EC': { name: 'As-built Pole Record',                                            fileName: '360S014EC.pdf' },
-  '360S014ED': { name: 'As-built LV Box Record',                                          fileName: '360S014ED.pdf' },
-  '360S014EE': { name: 'As-built Electrical Equipment Record',                            fileName: '360S014EE.pdf' },
-  '360S014EF': { name: 'As-built Zone Substation Equipment Record',                       fileName: '360S014EF.pdf' },
-  '360S014EG': { name: 'As-built Transformer Record',                                     fileName: '360S014EG.pdf' },
-  '360S014EH': { name: 'As-built Equipment Record Cards',                                 fileName: '360S014EH.pdf' },
-  '360S014EI': { name: 'As-built Underground Network Distribution Panel Layout Record',   fileName: '360S014EI.pdf' },
-  '360S014EJ': { name: 'As-built Earth Installation and Test Record',                     fileName: '360S014EJ.pdf' },
-  '360S014EK': { name: 'As-built Streetlight Alteration/Installation Record',             fileName: '360S014EK.pdf' },
-  '360S014EL': { name: 'As-built Cable Test Report',                                      fileName: '360S014EL.pdf' },
-  '360S014EM': { name: 'As-built Requirements Checklist - Zone Substation',               fileName: '360S014EM.pdf' },
-  '360S014EO': { name: 'As-built Transformer ICP Change Form',                            fileName: '360S014EO.pdf' },
-  '360S014EP': { name: 'As-built Protection Relay Record',                                fileName: '360S014EP.pdf' },
-  '360S014EQ': { name: 'Commissioning Conductor Tension Method & Results/Run Form',       fileName: '360S014EQ.pdf' },
-  'LFI':       { name: 'Line Fault Indicator Record (LM2SAT, PM3SAT, PM6SAT, PM9SAT)', fileName: null, wizard: true },
-  '360S014ER': { name: 'As-built Line Fault Indicator Record LM2SAT',                     fileName: '360S014ER.pdf' },
-  '360S014ES': { name: 'As-built Line Fault Indicator Record PM3SAT',                     fileName: '360S014ES.pdf' },
-  '360S014ET': { name: 'As-built Line Fault Indicator Record PM6SAT',                     fileName: '360S014ET.pdf' },
-  '360S014EU': { name: 'As-built Line Fault Indicator Record PM9SAT',                     fileName: '360S014EU.pdf' },
-  '360S014EV': { name: 'As-built Network Communications Equipment Record',                fileName: '360S014EV.pdf' },
-  '360S014EW': { name: 'As-built Remote Terminal Unit Equipment Record',                  fileName: '360S014EW.pdf' },
-  '360F019CA': { name: 'Drawing Approval Form',                                           fileName: '360F019CA.pdf' },
-  'LFI':       { name: 'Line Fault Indicator Record (LM2SAT, PM3SAT, PM6SAT, PM9SAT)', fileName: null, wizard: true },
-  'MFG_CERT':  { name: 'Manufacturer Test Certificates',                                  fileName: null },
+// ── Form registry ────────────────────────────────────────────────────────────
+// One entry per form, certificate and test sheet the app lists.
+//   kind      'asBuilt' (As-Built Forms list), 'cert' (Commissioning & Test
+//             Certificates list), 'sheet' (Test & Verification Sheets), or
+//             'extra' (listed on its own, e.g. the tailgate)
+//   heading   the friendly title on each card (falls back to name)
+//   name      the official title, shown under the heading
+//   fileName  blank PDF in public/forms, or null if there is none
+//   wizard    true if a wizard fills the form in
+const FORMS = {
+  '360S014EA': { kind: 'asBuilt', heading: 'LV Connection Record', name: 'As-built Low Voltage Connection Record', fileName: '360S014EA.pdf' },
+  '360S014EB': { kind: 'asBuilt', heading: 'Electrical Distribution Record', name: 'As-built Electrical Distribution Record', fileName: '360S014EB.pdf' },
+  '360S014EC': { kind: 'asBuilt', heading: 'Pole Record', name: 'As-built Pole Record', fileName: '360S014EC.pdf' },
+  '360S014ED': { kind: 'asBuilt', heading: 'LV Box Record', name: 'As-built LV Box Record', fileName: '360S014ED.pdf' },
+  '360S014EE': { kind: 'asBuilt', heading: 'Electrical Equipment Record', name: 'As-built Electrical Equipment Record', fileName: '360S014EE.pdf' },
+  '360S014EF': { kind: 'asBuilt', heading: 'Zone Substation Equipment Record', name: 'As-built Zone Substation Equipment Record', fileName: '360S014EF.pdf' },
+  '360S014EG': { kind: 'asBuilt', heading: 'Transformer Record', name: 'As-built Transformer Record', fileName: '360S014EG.pdf' },
+  '360S014EH': { kind: 'asBuilt', heading: 'Equipment Record Cards', name: 'As-built Equipment Record Cards', fileName: '360S014EH.pdf' },
+  '360S014EI': { kind: 'asBuilt', heading: 'Underground Panel Layout Record', name: 'As-built Underground Network Distribution Panel Layout Record', fileName: '360S014EI.pdf' },
+  '360S014EJ': { kind: 'asBuilt', heading: 'Earth Installation & Test Record', name: 'As-built Earth Installation and Test Record', fileName: '360S014EJ.pdf' },
+  '360S014EK': { kind: 'asBuilt', heading: 'Streetlight Record', name: 'As-built Streetlight Alteration/Installation Record', fileName: '360S014EK.pdf' },
+  '360S014EL': { kind: 'asBuilt', heading: 'Cable Test Report', name: 'As-built Cable Test Report', fileName: '360S014EL.pdf' },
+  '360S014EM': { kind: 'asBuilt', heading: 'Zone Substation Requirements Checklist', name: 'As-built Requirements Checklist - Zone Substation', fileName: '360S014EM.pdf' },
+  '360S014EO': { kind: 'asBuilt', heading: 'Transformer ICP Change Form', name: 'As-built Transformer ICP Change Form', fileName: '360S014EO.pdf' },
+  '360S014EP': { kind: 'asBuilt', heading: 'Protection Relay Record', name: 'As-built Protection Relay Record', fileName: '360S014EP.pdf' },
+  '360S014EQ': { kind: 'asBuilt', heading: 'Conductor Tension Run Form', name: 'Commissioning Conductor Tension Method & Results/Run Form', fileName: '360S014EQ.pdf' },
+  'LFI': { kind: 'asBuilt', heading: 'Line Fault Indicators', name: 'Line Fault Indicator Record (LM2SAT, PM3SAT, PM6SAT, PM9SAT)', fileName: null, wizard: true },
+  '360S014ER': { kind: 'asBuilt', name: 'As-built Line Fault Indicator Record LM2SAT', fileName: '360S014ER.pdf' },
+  '360S014ES': { kind: 'asBuilt', name: 'As-built Line Fault Indicator Record PM3SAT', fileName: '360S014ES.pdf' },
+  '360S014ET': { kind: 'asBuilt', name: 'As-built Line Fault Indicator Record PM6SAT', fileName: '360S014ET.pdf' },
+  '360S014EU': { kind: 'asBuilt', name: 'As-built Line Fault Indicator Record PM9SAT', fileName: '360S014EU.pdf' },
+  '360S014EV': { kind: 'asBuilt', heading: 'Network Communications Equipment Record', name: 'As-built Network Communications Equipment Record', fileName: '360S014EV.pdf' },
+  '360S014EW': { kind: 'asBuilt', heading: 'Remote Terminal Unit Equipment Record', name: 'As-built Remote Terminal Unit Equipment Record', fileName: '360S014EW.pdf' },
+  '360F019CA': { kind: 'asBuilt', heading: 'Drawing Approval Form', name: 'Drawing Approval Form', fileName: '360F019CA.pdf' },
+  'MFG_CERT': { kind: 'asBuilt', heading: 'Manufacturer Test Certificates', name: 'Manufacturer Test Certificates', fileName: null },
+  '220F028A': { kind: 'cert', heading: 'HV Inspection Certificate', name: 'Pre-Commissioning HV Inspection Certificate – Minor Works', fileName: '220F028A.pdf' },
+  '220F028B': { kind: 'cert', heading: 'Distribution Transformer Commissioning Certificate', name: 'Distribution Transformer Commissioning Certificate', fileName: '220F028B.pdf' },
+  '220F028C': { kind: 'cert', heading: 'LV Service Box Commissioning Certificate', name: 'LV Service Boxes, Cabinets and Subterranean Vaults Commissioning Certificate', fileName: '220F028C.pdf' },
+  '220F028D': { kind: 'cert', heading: 'LV Link Box Test Certificate', name: 'LV Link Boxes and Link Cabinets Test Certificate', fileName: '220F028D.pdf' },
+  '220F028E': { kind: 'cert', heading: 'LV Customer Connection Test Certificate', name: 'LV Customer Connection and Polarity Checks Test Certificate', fileName: '220F028E.pdf' },
+  '220F028F': { kind: 'cert', heading: 'Overhead LV Circuit Test Certificate', name: 'Overhead LV Distribution Circuit Test Certificate', fileName: '220F028F.pdf' },
+  '220F028G': { kind: 'cert', heading: 'Underground LV Circuit Test Certificate', name: 'Underground LV Distribution Circuit Test Certificate', fileName: '220F028G.pdf' },
+  'TSTSHT-0051-1': { kind: 'sheet', heading: 'LV Connection Test Sheet', name: 'LV Connection Testing Verification Sheet', fileName: '51-1_Test_Sheet.PDF' },
+  'DIST-TX-TEST': { kind: 'sheet', heading: 'Distribution Transformer Test Sheet', name: 'Distribution Transformer Test Verification Sheet', fileName: 'Distribution_Transformer_Test_Verification_Check_Sheet.PDF' },
+  'HV-CABLE-TEST': { kind: 'sheet', heading: 'HV Cable Test Sheet', name: 'HV Cables Test Sheet', fileName: 'HV_Cables_Test_Check_Sheet.PDF' },
+  'TAILGATE': { kind: 'extra', heading: 'Pre-Work Risk Assessment', name: 'Pre-Work Risk Assessment (Tailgate) Form', fileName: 'Tailgate.pdf' },
 }
 
-// Natural names shown as the main heading on every selection card. The official
-// form number and title are shown underneath.
-const FORM_HEADINGS = {
-  '360S014EA': 'LV Connection Record',
-  '360S014EB': 'Electrical Distribution Record',
-  '360S014EC': 'Pole Record',
-  '360S014ED': 'LV Box Record',
-  '360S014EE': 'Electrical Equipment Record',
-  '360S014EF': 'Zone Substation Equipment Record',
-  '360S014EG': 'Transformer Record',
-  '360S014EH': 'Equipment Record Cards',
-  '360S014EI': 'Underground Panel Layout Record',
-  '360S014EJ': 'Earth Installation & Test Record',
-  '360S014EK': 'Streetlight Record',
-  '360S014EL': 'Cable Test Report',
-  '360S014EM': 'Zone Substation Requirements Checklist',
-  '360S014EO': 'Transformer ICP Change Form',
-  '360S014EP': 'Protection Relay Record',
-  '360S014EQ': 'Conductor Tension Run Form',
-  '360S014EV': 'Network Communications Equipment Record',
-  '360S014EW': 'Remote Terminal Unit Equipment Record',
-  '360F019CA': 'Drawing Approval Form',
-  'MFG_CERT': 'Manufacturer Test Certificates',
-  'LFI': 'Line Fault Indicators',
-  'TAILGATE': 'Pre-Work Risk Assessment',
-  'TSTSHT-0051-1': 'LV Connection Test Sheet',
-  'DIST-TX-TEST': 'Distribution Transformer Test Sheet',
-  'HV-CABLE-TEST': 'HV Cable Test Sheet',
-  '220F028A': 'HV Inspection Certificate',
-  '220F028B': 'Distribution Transformer Commissioning Certificate',
-  '220F028C': 'LV Service Box Commissioning Certificate',
-  '220F028D': 'LV Link Box Test Certificate',
-  '220F028E': 'LV Customer Connection Test Certificate',
-  '220F028F': 'Overhead LV Circuit Test Certificate',
-  '220F028G': 'Underground LV Circuit Test Certificate',
-}
-const headingOf = id => FORM_HEADINGS[id] || formDefinitions[id]?.name || id
+// The lists below are derived from FORMS, so each form is defined once.
+const formDefinitions    = Object.fromEntries(Object.entries(FORMS).filter(([, f]) => f.kind === 'asBuilt'))
+const commissioningCerts = Object.fromEntries(Object.entries(FORMS).filter(([, f]) => f.kind === 'cert'))
+const testSheets         = Object.fromEntries(Object.entries(FORMS).filter(([, f]) => f.kind === 'sheet'))
+const tailgateForm       = { id: 'TAILGATE', name: FORMS.TAILGATE.name, fileName: FORMS.TAILGATE.fileName }
 
-// The four blank Line Fault Indicator forms. They are downloads only and are
-// offered from the wizard's choice sheet, not listed as forms in their own right.
+// Shown as the main heading on every selection card.
+const headingOf = id => FORMS[id]?.heading || FORMS[id]?.name || id
+
+// The four blank Line Fault Indicator forms are downloads only, offered from the
+// wizard's choice sheet, not listed as forms in their own right.
 const LFI_BLANK_IDS = ['360S014ER', '360S014ES', '360S014ET', '360S014EU']
-
-const commissioningCerts = {
-  '220F028A': { name: 'Pre-Commissioning HV Inspection Certificate – Minor Works',                    fileName: '220F028A.pdf' },
-  '220F028B': { name: 'Distribution Transformer Commissioning Certificate',                           fileName: '220F028B.pdf' },
-  '220F028C': { name: 'LV Service Boxes, Cabinets and Subterranean Vaults Commissioning Certificate', fileName: '220F028C.pdf' },
-  '220F028D': { name: 'LV Link Boxes and Link Cabinets Test Certificate',                             fileName: '220F028D.pdf' },
-  '220F028E': { name: 'LV Customer Connection and Polarity Checks Test Certificate',                  fileName: '220F028E.pdf' },
-  '220F028F': { name: 'Overhead LV Distribution Circuit Test Certificate',                            fileName: '220F028F.pdf' },
-  '220F028G': { name: 'Underground LV Distribution Circuit Test Certificate',                         fileName: '220F028G.pdf' },
-}
-
-const tailgateForm = {
-  id:       'TAILGATE',
-  name:     'Pre-Work Risk Assessment (Tailgate) Form',
-  fileName: 'Tailgate.pdf',
-}
-
-const testSheets = {
-  'TSTSHT-0051-1': { name: 'LV Connection Testing Verification Sheet',                    fileName: '51-1_Test_Sheet.PDF' },
-  'DIST-TX-TEST':  { name: 'Distribution Transformer Test Verification Sheet',            fileName: 'Distribution_Transformer_Test_Verification_Check_Sheet.PDF' },
-  'HV-CABLE-TEST': { name: 'HV Cables Test Sheet',                                        fileName: 'HV_Cables_Test_Check_Sheet.PDF' },
-}
 
 const workTypeMapping = {
   'LV Service Connection - OH and UG': {
@@ -562,7 +529,7 @@ const AsBuiltFormSelector = () => {
   }, [])
 
   // ── Changelog ─────────────────────────────────────────────────────────────
-  // First-load detection (v2.21.0)
+  // First-load detection
   // ───────────────────────────────────
   // localStorage.getItem() returns null both for a genuinely fresh install
   // AND for an existing device that just had its storage cleared. The two
@@ -663,7 +630,7 @@ const AsBuiltFormSelector = () => {
       // a no-op if it was checked in the last few minutes). If it has been
       // blocked, the lock screen appears before any data entry starts.
       ensureFreshAccess()
-      setActiveWizard({ formId, mode: WIZARD_CONFIG[formId].direct ? 'wizard' : 'choice' })
+      setActiveWizard({ formId, mode: 'choice' })
       return
     }
 
@@ -1514,6 +1481,7 @@ function App() {
 }
 
 export default App
+
 
 
 

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Zap } from 'lucide-react'
 import { WizardShell } from '../shared/WizardShell'
 import { APP_ACCENT, WIZARD_COLORS } from '../shared/constants'
-import { WF, SectionHead } from '../shared/WizardInputs'
+import { WF, SectionHead, ConfirmToggle } from '../shared/WizardInputs'
 import { PhotoAttachStep } from '../shared/PhotoAttachStep'
 import { sharePdf, buildPdfFilename } from '../shared/sharePdf'
 import { getUserPrefs, getBaseFormState } from '../shared/userPrefs'
@@ -25,7 +25,7 @@ import {
   loopRange,
 } from './generators/DistributionTransformerLimits'
 
-// ── PDF generation now runs off the main thread via the shared PDF worker ────
+// ── PDF generation runs off the main thread via the shared PDF worker ────
 const generateB28Pdf = createWorkerGenerator('DistributionTransformerPdfGenerator', 'generateB28Pdf')
 
 const FORM_KEY   = '220F028B'
@@ -69,10 +69,8 @@ const AS_BUILT_ITEMS = [
 const emptyVoltCircuit    = () => ({ rw: '', wb: '', br: '', rn: '', wn: '', bn: '' })
 const emptyPhasingCircuit = () => ({ r1r2: '', w1w2: '', b1b2: '', neutral: false })
 
-// Range-checking helpers (voltRange, phasingRange, earthRange, loopRange)
-// and their constants now live in ./generators/DistributionTransformerLimits
-// — imported above — so the wizard's live UI feedback and the PDF
-// generator's tick/cross marks always agree on the same thresholds.
+// Range checks come from ./generators/DistributionTransformerLimits, which the PDF
+// generator also uses, so the live feedback and the printed marks always agree.
 
 // ── Initial state ─────────────────────────────────────────────────────────────
 
@@ -159,34 +157,6 @@ function RangeTag({ status, acceptable }) {
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
-
-function ConfirmToggle({ label, confirmed, onToggle }) {
-  return (
-    <button
-      onClick={onToggle}
-      style={{
-        width: '100%', padding: '11px 14px', borderRadius: 10, marginBottom: 6,
-        border: `2px solid ${confirmed ? ACCENT : '#e5e7eb'}`,
-        background: confirmed ? ACCENT + '12' : '#fff',
-        cursor: 'pointer', fontFamily: 'inherit',
-        display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
-      }}
-    >
-      <span style={{
-        width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-        background: confirmed ? ACCENT : '#f3f4f6',
-        border: `2px solid ${confirmed ? ACCENT : '#d1d5db'}`,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 12, color: confirmed ? '#fff' : 'transparent', fontWeight: 700,
-      }}>✓</span>
-      <span style={{
-        fontSize: 13, lineHeight: 1.45,
-        fontWeight: confirmed ? 600 : 400,
-        color: confirmed ? '#111827' : '#374151',
-      }}>{label}</span>
-    </button>
-  )
-}
 
 function YesNoSelect({ value, onChange, showNA = false }) {
   const opts = showNA
@@ -482,7 +452,7 @@ export default function DistributionTransformerWizard({ onClose }) {
 
   const toggleBool = k => setD(p => ({ ...p, [k]: !p[k] }))
 
-  // Voltage circuits (section f) — range status computed at PDF time, not stored
+  // Voltage circuits (section f) — range status is computed on render, not stored
   const setVoltField = (circIdx, field, val) => setD(prev => ({
     ...prev,
     fCircuits: prev.fCircuits.map((c, i) => i === circIdx ? { ...c, [field]: val } : c),
@@ -496,7 +466,7 @@ export default function DistributionTransformerWizard({ onClose }) {
     fCircuits: prev.fCircuits.filter((_, i) => i !== circIdx),
   }))
 
-  // Phasing circuits (section i) — range status computed at PDF time, not stored
+  // Phasing circuits (section i) — range status is computed on render, not stored
   const setPhasingField = (circIdx, field, val) => setD(prev => ({
     ...prev,
     iCircuits: prev.iCircuits.map((c, i) => i === circIdx ? { ...c, [field]: val } : c),
@@ -956,3 +926,4 @@ export default function DistributionTransformerWizard({ onClose }) {
     </>
   )
 }
+

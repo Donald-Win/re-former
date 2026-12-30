@@ -27,8 +27,7 @@
  * @returns {Promise<Uint8Array>}
  */
 
-import { PDFDocument } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
 import { renderFields } from '../../shared/pdfFieldRenderer'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { MAX_BOXES, LOOP_MEASUREMENTS, LV_VOLT_MEASUREMENTS, voltRowStatus } from './LvServiceBoxLimits'
@@ -295,9 +294,7 @@ function boxFieldsP2(i, b) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateSvcBoxPdf(d, photos = []) {
-  const templateBytes = await fetchPdfTemplate(getTemplateUrl())
-  const pdfDoc        = await PDFDocument.load(templateBytes)
-  const font          = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
 
   // Remove the signature field (redrawn below), then flatten the rest so the
   // printed boxes become page content and the generated text sits on top.
@@ -338,3 +335,4 @@ export async function generateSvcBoxPdf(d, photos = []) {
 
   return new Uint8Array(await pdfDoc.save())
 }
+

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { FileText } from 'lucide-react'
 import { WizardShell } from '../shared/WizardShell'
-import { WF, SectionHead } from '../shared/WizardInputs'
+import { WF, SectionHead, ConfirmToggle } from '../shared/WizardInputs'
 import { PhotoAttachStep } from '../shared/PhotoAttachStep'
 import { sharePdf, buildPdfFilename } from '../shared/sharePdf'
 import { getBaseFormState, getUserPrefs } from '../shared/userPrefs'
@@ -107,35 +107,6 @@ const REMOVE_BTN = {
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
-function ConfirmToggle({ label, confirmed, onToggle, accent = ACCENT }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      style={{
-        width: '100%', padding: '11px 14px', borderRadius: 10, marginBottom: 6,
-        border: `2px solid ${confirmed ? accent : '#e5e7eb'}`,
-        background: confirmed ? accent + '12' : '#fff',
-        cursor: 'pointer', fontFamily: 'inherit',
-        display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
-      }}
-    >
-      <span style={{
-        width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
-        background: confirmed ? accent : '#f3f4f6',
-        border: `2px solid ${confirmed ? accent : '#d1d5db'}`,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 12, color: confirmed ? '#fff' : 'transparent', fontWeight: 700,
-      }}>✓</span>
-      <span style={{
-        fontSize: 13, lineHeight: 1.45,
-        fontWeight: confirmed ? 600 : 400,
-        color: confirmed ? '#111827' : '#374151',
-      }}>{label}</span>
-    </button>
-  )
-}
-
 function VoltInput({ meas, value, onChange }) {
   const status = voltRange(meas.key, value)
   const ok  = status === true
@@ -455,3 +426,4 @@ export default function LvServiceBoxWizard({ onClose }) {
     </>
   )
 }
+

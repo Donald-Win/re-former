@@ -14,8 +14,8 @@
  * @param {Array}  photos - [{ dataUrl, name? }]
  * @returns {Promise<Uint8Array>}
  */
-import { PDFDocument, rgb } from 'pdf-lib'
-import { embedAppFont, fetchPdfTemplate, createPageDrawer, DEFAULT_INK } from '../../shared/pdfDrawUtils'
+import { rgb } from 'pdf-lib'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK } from '../../shared/pdfDrawUtils'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
 import { getFormSpec } from './LineFaultIndicatorForms'
 
@@ -79,9 +79,7 @@ export async function generateLfiPdf(d, photos = []) {
   const spec = getFormSpec(d.formId)
   if (!spec) throw new Error(`Line Fault Indicator generator: unknown form "${d.formId}"`)
 
-  const templateBytes = await fetchPdfTemplate(`${import.meta.env.BASE_URL}forms/${spec.fileName}`)
-  const pdfDoc = await PDFDocument.load(templateBytes)
-  const font = await embedAppFont(pdfDoc)
+  const { pdfDoc, font } = await openFormTemplate(`${import.meta.env.BASE_URL}forms/${spec.fileName}`)
 
   // Remove the widgets so their prefilled text does not show under ours.
   const form = pdfDoc.getForm()
@@ -145,3 +143,4 @@ export async function generateLfiPdf(d, photos = []) {
 
   return new Uint8Array(await pdfDoc.save())
 }
+

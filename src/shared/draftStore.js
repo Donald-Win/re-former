@@ -71,22 +71,9 @@ function makeId() {
 }
 
 /**
- * Strip signature fields that shouldn't be duplicated into every draft.
- *
- * v2.20.0 — only the shared 'signed' field is stripped now. That's the
- * tech's main signature: it's already persisted separately in userPrefs
- * (My Details) and reloaded automatically via getBaseFormState() every
- * time a wizard opens, so storing a second copy in every draft would just
- * waste space for no benefit.
- *
- * 'wtlSigned' and 'fsSigned' (the HV Inspection Certificate's Witness Test
- * Lead and Field Switcher signatures) are NO LONGER stripped. Unlike
- * 'signed', they have no other persistent home — wtlSigned only starts as
- * a copy of the main signature but can be redrawn independently for that
- * specific certificate, and fsSigned has no default at all. Previously,
- * saving a named draft mid-fill silently dropped whichever of these the
- * tech had already drawn; reloading that draft left the signature pad
- * blank with no way to recover it short of re-signing. Both are now kept.
+ * Removes the main 'signed' field from a draft. It is already kept in My Details and
+ * loaded into every form, so storing a copy in each draft would only waste space.
+ * The HV Inspection's wtlSigned and fsSigned are kept, as they have no other home.
  */
 function stripSignature(data) {
   const SIG_KEYS = new Set(['signed'])
@@ -222,4 +209,5 @@ export function draftAge(draft) {
   const days = Math.round(hrs / 24)
   return `${days} day${days > 1 ? 's' : ''} ago`
 }
+
 

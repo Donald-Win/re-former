@@ -14,19 +14,10 @@
  *                             the calibration-mode section in
  *                             src/shared/pdfFieldRenderer.js)
  *
- * useWizardSetup.js wires the dev-only 🧪 button to TOGGLE between the two
- * on each tap, so no wizard needs its own button or extra prop for this:
- *   import { devFillState, devFillStateAllOptions } from '../shared/devFillState'
- *
- *   // Inside useWizardSetup:
- *   const fillModeRef = useRef('normal')
- *   const handleDevFill = import.meta.env.DEV ? () => {
- *     if (fillModeRef.current === 'normal') { setD(devFillStateAllOptions); fillModeRef.current = 'all' }
- *     else                                  { setD(devFillState);          fillModeRef.current = 'normal' }
- *   } : undefined
- *
- *   // On the WizardShell, unchanged:
- *   <WizardShell ... onFillTestData={handleDevFill}>
+ * WizardShell tracks which fill mode is active and calls onFillTestData(allOptions).
+ * useWizardSetup's handleDevFill passes that boolean here:
+ *   allOptions true  → devFillStateAllOptions
+ *   allOptions false → devFillState
  *
  * ── Algorithm (devFillState's realistic fill) ───────────────────────────────
  * devFillState is a React state-updater function: (prevState) => nextState.
@@ -697,4 +688,5 @@ export function devFillState(prevState) {
 export function devFillStateAllOptions(prevState) {
   return { ...fillObject(withPoleExtras(prevState)), __calibrate: true }
 }
+
 

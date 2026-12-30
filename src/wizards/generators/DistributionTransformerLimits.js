@@ -1,21 +1,7 @@
 /**
- * DistributionTransformerLimits.js — Shared range-checking constants and
- * row-status logic for 220F028B (Distribution Transformer Commissioning
- * Certificate).
- *
- * Previously this logic was defined independently in both
- * DistributionTransformerWizard.jsx (for live tick/cross feedback in the UI)
- * and DistributionTransformerPdfGenerator.js (for tick/cross marks drawn on
- * the generated PDF). Two independently-maintained copies of the same
- * thresholds is exactly the kind of silent index/logic-coupling bug this
- * project has hit before (see HVInspectionChecks.js / PoleConstants.js for
- * the established fix pattern) — this file is now the single source of
- * truth for both call sites.
- *
- * Bug fix note (v2.19.0): earthRange() previously used a strict `<` when
- * checking a reading against EARTH_LIMITS, even though the limits are
- * documented (and the standard is) "N Ω or less". A reading of exactly the
- * limit (e.g. exactly 25 Ω) would incorrectly fail to tick. Now uses `<=`.
+ * Range-check constants and row-status logic for 220F028B. Used by both
+ * DistributionTransformerWizard.jsx (live feedback) and DistributionTransformerPdfGenerator.js
+ * (tick and cross marks), so the two always agree.
  */
 
 // Voltage measurements within each circuit card (section f)
@@ -98,3 +84,4 @@ export function phasingRowStatus(circuits, key) {
   if (filled.length === 0) return 'empty'
   return filled.every(v => phasingRange(v) === true) ? 'confirmed' : 'failed'
 }
+

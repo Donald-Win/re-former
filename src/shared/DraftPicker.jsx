@@ -82,16 +82,7 @@ export function DraftPicker({
     }
   }, [open, formKey, initialMode, refreshDrafts])
 
-  // Keep the suggested draft name in sync with the live job details for as
-  // long as the sheet is open and the person hasn't typed their own name.
-  //
-  // Previously this pre-fill only ran in the reset effect above, which was
-  // deliberately limited to [open, formKey, initialMode] via a suppressed
-  // eslint-disable — meaning if `d` (job details) changed WHILE the Save
-  // Draft sheet was already open (e.g. an in-flight GPS lookup or autosave
-  // restore landed a moment after the sheet was opened), the suggested name
-  // silently went stale and never updated. This effect now correctly
-  // depends on the exact fields it reads, so it can't drift from `d`.
+  // Keep the suggested name in sync with the job details until the person types their own.
   useEffect(() => {
     if (!open || hasEditedNameRef.current) return
     const suggested = [d?.npJobNumber, d?.projectName, d?.streetRoad]
@@ -358,4 +349,5 @@ export function DraftPicker({
 
   return null
 }
+
 
