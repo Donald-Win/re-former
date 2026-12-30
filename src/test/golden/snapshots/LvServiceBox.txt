@@ -1,0 +1,220 @@
+--- page 1
+66.1 41.4 Low Voltage Service Boxes, Cabinets and
+74.0 454.3 Version 3
+74.0 493.9 –
+74.0 501.0 220F028C
+84.9 41.4 Subterranean Vaults Commissioning Certificate
+86.1 432.4 Issued Date
+86.1 481.2 1 August 2025
+116.4 36.0 Certify
+116.4 67.0 where required that the information written on this Certificate (and its attachments) is a true and correct record of the works
+128.4 36.0 undertaken and that the equipment is ready and safe to be commissioned.
+143.4 36.0 Retain
+143.4 65.5 a copy of this Certificate (plus its attachments) on your files and
+143.4 320.0 send all of the originals to Powerco
+143.4 471.9 as prescribed in
+155.4 36.0 360S014 Electricity As-Built Reporting Standard.
+170.3 36.0 Record
+170.3 68.3 LV Link Boxes and Link Cabinet commissioning details on
+170.3 296.9 220F028D Low Voltage Link Box and Cabinets Test Certificate.
+185.3 36.0 Complete this form when
+185.3 139.0 installing a new or replacing an existing Service Box, Cabinet or Subterranean Vault. This form can be used
+197.3 36.0 for up to 4 boxes.
+212.3 36.0 Use form 220F028D if the Service box contains paralleling links or is a link box.
+227.2 36.0 Complete form 220F028E if any service cables are installed or disconnected and reconnected.
+242.2 36.0 Complete form 220F028G If network connections have been altered (e.g., jointed, repaired, added connections etc.)
+275.3 48.5 Job Name
+275.3 296.6 Contractor Name
+276.0 386.1 Test Contractor
+278.4 116.6 Test Site
+296.4 296.6 Town/District
+297.5 117.2 42 Example Road
+300.0 387.3 Hamilton, Waikato
+301.0 48.5 No / Street /
+313.0 48.5 Road
+317.6 296.6 Contractor Ref. No.
+320.4 386.7 TC1234567
+338.7 48.5 CIWR No.
+338.7 296.6 Date Completed
+341.4 116.6 78901
+342.6 385.5 2026-12-01
+359.8 48.5 SAP W/O No.
+361.3 117.8 50512345
+390.3 48.5 a) As-Built Information Records have been uploaded to SAP
+390.3 493.7 Confirmed
+390.3 541.1 ✓
+408.8 48.5 360S014EE As-built Electrical Equipment Record
+427.2 48.5 360S014ED As-built LV Box Record
+445.7 48.5 360S014EI As-built Underground Network Distribution Panel Layout Record
+464.2 48.5 Labelling completed per
+464.2 146.1 393S004 Labelling and Safety Signage Requirements Standard
+495.9 48.2 b) Installation checks. The box/cabinet vault is installed:
+496.3 371.7 (
+496.3 375.1 ✓
+496.3 383.7 )
+496.3 389.0 if acceptable
+496.3 450.2 or
+496.3 461.7 (
+496.3 464.4 
+496.3 472.2 )
+496.3 477.3 if not acceptable
+515.1 50.8 at the correct location as per
+515.1 166.9 393S009
+515.1 203.0 UG Design Standard
+533.6 48.2 at the correct height with respect to the proposed finished ground level and manufacturers recommendations
+552.1 48.2 with all connections touch safe (IP2X of IEC 60529 - a standard test finger cannot make contact with live parts)
+585.2 45.7 c) Neutral Connection
+585.2 302.3 Confirmed
+585.2 349.8 ✓
+585.2 359.4 or N/A
+603.7 183.1 Powerco Box ID No.:
+603.7 277.1 Powerco Box ID No.:
+603.7 371.0 Powerco Box ID No.:
+603.7 465.0 Powerco Box ID No.:
+630.9 211.3 LVB-1
+633.6 183.1 _____________________
+633.6 277.1 _____________________
+633.6 371.0 _____________________
+633.6 465.0 ______________________
+652.1 45.7 Each neutral is securely
+664.1 45.7 connected to the neutral bar
+682.4 45.7 The neutral bar is securely
+694.4 45.7 connected to an earth rod via a
+703.4 70.9 2
+706.4 45.7 35mm
+706.4 76.7 cable (Only required at
+718.4 45.7 end of line/circuit)
+788.1 36.0 Authorised by:
+788.1 82.7 Head of Design and Asset Information
+788.1 199.4 |
+788.1 206.2 Classification:
+788.1 249.9 Electricity
+788.5 510.2 Page 1 of 3
+796.8 36.0 Document owner:
+796.8 92.4 Asset Information Manager
+805.4 36.0 Disclaimer:
+805.4 71.4 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.
+--- page 2
+66.1 41.4 Low Voltage Service Boxes, Cabinets and
+74.0 454.3 Version 3
+74.0 493.9 –
+74.0 501.0 220F028C
+84.9 41.4 Subterranean Vaults Commissioning Certificate
+86.1 432.4 Issued Date
+86.1 481.2 1 August 2025
+116.4 41.4 d) Loop Impedance Tests:
+116.4 154.7 Measured at the source/supply side of each LV fuse holder
+116.4 389.5 (Refer 220S047 Loop Impedance Testing
+128.4 41.4 Standard).
+128.4 83.9 Loop impedance is used to check connection integrity (all connections to be tested/checked
+128.4 448.7 ).
+146.8 130.1 (
+146.8 133.5 ✓
+146.8 142.1 )
+146.8 147.4 if all connections are acceptable
+146.8 290.1 or
+146.8 301.6 (
+146.8 304.3 
+146.8 312.1 )
+146.8 317.2 if connections are not acceptable
+165.5 127.6 Powerco Box ID No.:
+165.5 236.8 Powerco Box ID No.:
+165.5 346.2 Powerco Box ID No.:
+165.5 455.5 Powerco Box ID No.:
+193.7 162.4 LVB-1
+195.5 127.6 _____________________
+195.5 236.8 _____________________
+195.5 346.2 _____________________
+195.5 455.5 _____________________
+214.0 41.4 R to W (all points)
+232.5 41.4 R to B (all points)
+250.9 41.4 W to B (all points)
+269.4 41.4 R to N (all points)
+287.8 41.4 W to N (all points)
+306.3 41.4 B to N (all points)
+327.8 36.0 Note:
+327.8 72.0 Acceptable Loop Impedance results shall not exceed maximum values for the size of service fuse connected to the line. If
+339.8 72.0 fuse sizes are unknown results should be less than 0.5 Ohm for residential areas or less than 0.2 Ohm for
+351.8 72.0 commercial/industrial areas. Refer to 220S047, Table 1.
+377.3 41.4 e) Low Voltage Checks
+377.3 139.0 (measured at the source/supply side of LV fuses)
+395.8 217.6 Measured Volts
+408.0 426.8 Acceptable
+414.3 96.7 Powerco Box ID .:
+414.3 176.3 Powerco Box ID .:
+414.3 255.9 Powerco Box ID .:
+414.3 335.5 Powerco Box ID .:
+415.0 499.7 Confirmed
+420.1 49.3 Phases
+420.1 417.2 Results Shall Be
+425.3 518.6 ✓
+432.1 432.0 Between
+441.6 116.6 LVB-1
+444.3 96.7 __________________
+444.3 176.3 __________________
+444.3 255.9 __________________
+444.3 335.5 __________________
+460.2 121.6 410
+462.8 41.4 R to W
+462.8 419.1 388* V to 424 V
+481.2 41.4 W to B
+481.2 419.1 388* V to 424 V
+499.6 41.4 B to R
+499.6 419.1 388* V to 424 V
+515.5 121.6 240
+518.1 41.4 R to N
+518.1 419.1 224* V to 243 V
+536.6 41.4 W to N
+536.6 419.1 224* V to 243 V
+555.1 41.4 B to N
+555.1 419.1 224* V to 243 V
+569.5 36.0 *These numbers allows for volt drop on the service cable
+591.8 41.4 f) Testing Attestation
+603.8 41.4 I certify that the work to which this certificate applies has been done lawfully and safely and that the information in this
+615.8 41.4 certificate is correct and that the equipment is safe to energise
+638.3 41.4 Print Name
+638.3 296.6 Signed
+645.1 118.4 J. Smith
+669.6 296.6 ISN ID Number
+670.7 41.4 Date
+676.3 120.2 2026-12-01
+676.9 372.9 ISN1
+788.1 36.0 Authorised by:
+788.1 82.7 Head of Design and Asset Information
+788.1 199.4 |
+788.1 206.2 Classification:
+788.1 249.9 Electricity
+788.5 510.2 Page 2 of 3
+796.8 36.0 Document owner:
+796.8 92.4 Asset Information Manager
+805.4 36.0 Disclaimer:
+805.4 71.4 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.
+--- page 3
+66.1 41.4 Low Voltage Service Boxes, Cabinets and
+74.0 454.3 Version 3
+74.0 493.9 –
+74.0 501.0 220F028C
+84.9 41.4 Subterranean Vaults Commissioning Certificate
+86.1 432.4 Issued Date
+86.1 481.2 1 August 2025
+124.1 36.0 Document Control
+148.0 36.0 Version
+148.0 106.6 Date
+148.0 201.1 Change
+163.7 36.4 3
+163.7 106.8 1st August 2025
+163.7 201.4 Authorised by and Document Owner change
+175.7 201.4 Added
+175.7 230.2 360S014ED As-built LV Box Record
+175.7 366.2 to list of As-Built Information Records to be
+187.7 201.4 uploaded to SAP as this document relates to LV Boxes
+788.1 36.0 Authorised by:
+788.1 82.7 Head of Design and Asset Information
+788.1 199.4 |
+788.1 206.2 Classification:
+788.1 249.9 Electricity
+788.5 510.2 Page 3 of 3
+796.8 36.0 Document owner:
+796.8 92.4 Asset Information Manager
+805.4 36.0 Disclaimer:
+805.4 71.4 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.

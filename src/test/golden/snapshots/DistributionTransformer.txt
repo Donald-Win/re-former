@@ -1,0 +1,406 @@
+--- page 1
+64.5 41.6 Distribution Transformer
+79.0 441.1 Version 3
+79.0 480.7 –
+79.0 487.7 220F028B
+88.7 41.6 Commissioning Certificate
+90.8 419.2 Issued Date
+90.8 467.9 1 August 2025
+118.4 36.0 Certify
+118.4 67.2 where required that the information written on this Certificate (and its attachments) is a true and correct record of
+130.7 36.0 the works undertaken and t
+130.7 146.3 hat
+130.7 161.5 the
+130.7 176.9 equ
+130.7 191.9 ipment i
+130.7 224.3 s
+130.7 230.6 ready and safe t
+130.7 294.1 o
+130.7 301.8 be co
+130.7 323.7 mm
+130.7 339.3 issioned.
+145.4 36.0 Retain
+145.4 65.6 a co
+145.4 82.1 py
+145.4 93.9 of this Certificate (plus its attachments) on your files and
+145.4 313.6 se
+145.4 322.5 nd
+145.4 335.9 the originals to P
+145.4 407.9 ow
+145.4 420.7 erco
+145.4 441.4 as prescribed in
+145.4 505.3 360S014
+157.8 36.0 Electricity
+157.8 75.3 As
+157.8 84.2 -Built Reporting Standard.
+172.4 36.0 Record
+172.4 68.2 HV works on
+172.4 121.2 220F028A Pre-commissioning HV Commissioning Inspection Certificate
+172.4 424.4 –
+172.4 431.6 Minor Works
+187.6 36.0 Complete this form whenever a transformer is installed or replaced (
+187.6 306.0 e.g.,
+187.6 324.1 after a fault or upgrade, etc.)
+206.7 43.9 Job Name
+206.7 321.8 Contractor Name
+208.0 150.0 Test Site
+208.0 400.0 Test Contractor
+226.4 337.6 Town/District
+228.0 150.0 42 Example Road
+228.0 400.0 Hamilton, Waikato
+236.5 43.9 No / Street / Road
+246.1 314.5 Contractor Ref. No.
+248.0 400.0 TC1234567
+265.8 43.9 CIWR No.
+265.8 325.8 Date Completed
+268.0 150.0 78901
+268.0 400.0 2026-12-01
+286.0 43.9 SAP W/O No.
+286.0 325.8 Transformer No.
+288.0 150.0 50512345
+288.0 400.0 TX-456
+306.1 511.0 ✓
+306.3 463.6 Confirmed
+306.3 510.8 ✓
+306.3 511.0 ✓
+306.3 511.1 ✓
+306.4 511.0 ✓
+309.1 41.6 a)
+309.1 53.5 As-Built Information Records have been uploaded to SAP
+324.9 41.6 360S014EE As-built Electrical Equipment Record
+343.4 41.6 360S014EG As-built Transformer Record
+362.0 41.6 360S014EH As-built Equipment Record Cards
+380.6 41.6 360S014EI As-built Underground Network Distribution Panel Layout Record
+398.6 41.6 360S014EJ As-built Earth Installation and Test Record
+417.1 41.6 360S014EO As-built Transformer ICP Change Form (if applicable)
+435.7 41.6 Labelling completed per
+435.7 139.2 393S004 Labelling and Safety Signage Requirements Standard
+454.9 264.5 Result
+454.9 388.8 Acceptable Result
+458.2 41.6 b) Earthing Equipment Testing Verification
+474.0 117.6 Leg 1
+474.0 249.1 4.2
+474.0 272.3 Ohm
+477.4 41.6 Earth Electrode
+477.4 302.7 25 ohms or less see
+477.4 382.8 393S017A Permanent Earthing - Design
+489.2 41.6 Resistance
+489.2 302.7 Requirements
+492.5 117.6 Leg 2
+492.5 272.3 Ohm
+511.0 249.1 2.1
+511.1 117.6 Urban Area
+511.1 272.3 Ohm
+511.1 302.7 5 Ohms or less for urban (
+511.1 405.9 ≥
+511.1 412.1 10 ICPs)
+513.9 41.6 Total MEN Earth
+526.3 41.6 Resistance Test
+529.7 117.6 Remote Or Rural
+529.7 272.3 Ohm
+529.7 302.7 25 Ohms or less for Remote or Rural (<10 ICPs)
+547.7 41.6 If an earth resistance test requirement cannot be achieved, complete 393F017 then contact your supervisor for advice. Refer to
+560.1 41.6 393S018 for Permanent Earthing Testing Methods.
+560.1 243.6 Do Not Liven Without Powerco Approval.
+579.8 494.0 Confirmed
+579.8 541.3 ✓
+582.5 41.6 c) Phase Connections to Low Voltage Network
+598.3 459.7 a
+604.5 41.6 For pole mounted transformers: Confirm that the transformer LV phase terminals (bushings) are
+616.3 41.6 securely connected to the designated phase conductors via LV HRC fuses as detailed in
+616.3 389.1 393S024
+616.9 459.7 b
+628.7 41.6 Network Fuse Protection Standard
+635.5 459.7 c
+800.1 36.0 Authorised by:
+800.1 82.5 Head of Design and Asset Information
+800.1 208.2 |
+800.1 215.1 Classification:
+800.1 259.0 Electricity
+800.1 510.3 Page 1
+800.1 531.5 of
+800.1 539.2 4
+809.7 36.0 Document owner:
+809.7 94.2 Asset Information Manager
+819.3 36.0 Disclaimer:
+819.3 71.3 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.
+--- page 2
+64.5 41.6 Distribution Transformer
+79.0 441.1 Version 3
+79.0 480.7 –
+79.0 487.7 220F028B
+88.7 41.6 Commissioning Certificate
+90.8 419.2 Issued Date
+90.8 467.9 1 August 2025
+119.5 37.7 d) Neutral Earth Bonding Connection Attestation
+138.1 43.3 Pole Mounted Transformers
+138.1 164.5 (Refer Std Drawing 1010200)
+138.1 289.8 Tick (
+138.1 310.5 ✓
+138.1 320.0 ) applicable option
+138.1 405.1 Yes
+138.1 433.8 No
+138.1 473.2 Not applicable
+156.6 38.8 Is the transformer neutral bushing securely connected to the earth/neutral bar?
+174.6 38.8 Is the transformer neutral bushing securely connected to each distribution network
+175.2 455.8 (No Neutral
+185.9 455.8 conductor)
+187.0 38.8 neutral conductor?
+202.4 305.5 nd
+205.6 38.8 Is each overhead neutral conductor securely connected to earth? (2
+205.6 315.3 MEN connection)
+223.6 38.8 Ground Mounted Transformers
+223.6 173.5 Refer Std Drawing 1025604
+223.6 287.0 Tick (
+223.6 307.7 ✓
+223.6 317.2 ) applicable option
+223.6 400.6 Yes
+223.6 433.8 No
+242.2 38.8 Is the transformer neutral bushing securely connected to the earth/neutral bar
+261.3 488.4 Confirmed
+261.3 535.7 ✓
+264.6 38.8 e) Pre
+264.6 68.9 HV
+264.6 83.2 -Fuse Insertion Checks
+280.4 38.8 Confirm that LV is Isolated from Local LV distribution network
+299.0 38.8 Confirm that HV Fuse Rating and Size is correct for the site (per 393S024 Network Fuse Protection Standard)
+317.6 38.8 HV Fuses Inserted and Transformer has been energised
+336.0 448.3 100
+336.1 38.8 HV fuse size installed
+336.1 471.5 A
+358.6 41.6 f) O
+358.6 59.4 FF
+358.6 72.5 LOAD Voltage Checks:
+358.6 179.6 Measured at Source Supply Side of OPEN LV Fuse Base
+358.6 258.8 /
+374.4 218.3 Measured Volts
+374.4 414.7 Acceptable
+386.2 423.1 Results
+387.9 490.6 Confirmed
+387.9 538.0 ✓
+396.9 128.9 Circuit 1
+396.9 201.4 Circuit 2
+396.9 268.4 Circuit 3
+396.9 338.7 Circuit 4
+401.4 401.2 Shall Be Between
+419.0 138.0 416
+419.4 58.5 R to W
+419.4 174.4 V
+419.4 240.8 V
+419.4 307.8 V
+419.4 382.1 V
+419.4 409.6 412
+419.4 426.5 V
+419.4 434.7 to 422 V
+438.0 58.5 W to B
+438.0 138.0 418
+438.0 174.4 V
+438.0 240.8 V
+438.0 307.8 V
+438.0 382.1 V
+438.0 409.6 412
+438.0 426.5 V
+438.0 434.7 to 422 V
+456.5 60.2 B to R
+456.5 174.4 V
+456.5 240.8 V
+456.5 307.8 V
+456.5 382.1 V
+456.5 409.6 412
+456.5 426.5 V
+456.5 434.7 to 422 V
+457.0 138.0 415
+475.0 138.0 240
+475.1 58.5 R to N
+475.1 174.4 V
+475.1 240.8 V
+475.1 307.8 V
+475.1 382.1 V
+475.1 409.6 238 V to 244 V
+493.7 57.4 W to N
+493.7 174.4 V
+493.7 240.8 V
+493.7 307.8 V
+493.7 382.1 V
+493.7 409.6 238 V to 244 V
+494.0 138.0 241
+512.0 138.0 239
+512.2 58.5 B to N
+512.2 174.4 V
+512.2 240.8 V
+512.2 307.8 V
+512.2 382.1 V
+512.2 409.6 238 V to 244 V
+530.8 41.6 As Left Transformer Tap Setting
+530.8 325.2 Adjust tap to achieve acceptable voltage
+550.0 490.6 Confirmed
+550.0 538.0 ✓
+553.3 41.6 g) Pre LV-Fuse Insertion Checks:
+569.1 41.6 Confirm that LV Fuse Rating
+569.1 152.5 /s
+569.1 162.3 and Size
+569.1 195.5 /s is
+569.1 211.4 /are correct for site (per
+569.1 308.1 393S024 Network Fuse Protection
+580.9 41.6 Standard
+580.9 76.8 )
+600.6 490.6 Confirmed
+600.6 538.0 ✓
+603.4 41.6 h) Phase Rotation Checks (if connecting to a
+603.4 252.0 De
+603.4 264.6 -energised LV network)
+619.1 41.6 Phase rotation matches pre-transformer removal checks if available
+637.7 41.6 Confirm correct rotation of any Consumer three phase load, if available
+800.1 36.0 Authorised by:
+800.1 82.5 Head of Design and Asset Information
+800.1 208.2 |
+800.1 215.1 Classification:
+800.1 259.0 Electricity
+800.1 510.3 Page 2
+800.1 531.5 of
+800.1 539.2 4
+809.7 36.0 Document owner:
+809.7 94.2 Asset Information Manager
+819.3 36.0 Disclaimer:
+819.3 71.3 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.
+--- page 3
+64.5 41.6 Distribution Transformer
+79.0 441.1 Version 3
+79.0 480.7 –
+79.0 487.7 220F028B
+88.7 41.6 Commissioning Certificate
+90.8 419.2 Issued Date
+90.8 467.9 1 August 2025
+119.5 41.6 i) Phasing In / Paralleling Checks
+119.5 197.7 (if connecting to an Energised LV network where the supply to LV customers
+133.0 41.6 has been maintained through open points)
+151.0 41.6 After confirming that both circuits are alive, measure across the paralleling device:
+166.8 229.6 Measured Volts
+175.8 50.1 Measured
+175.8 426.5 Acceptable
+182.0 112.5 New circuit 1 to
+182.0 190.7 New circuit 2 to
+182.0 268.4 New circuit 3 to
+182.0 346.6 New circuit 4 to
+182.0 490.6 Confirmed
+182.0 538.0 ✓
+188.2 57.4 points
+188.2 434.9 Results
+194.3 114.8 existing circuit
+194.3 192.4 existing circuit
+194.3 270.6 existing circuit
+194.3 348.3 existing circuit
+218.5 54.6 R1 to R2
+218.5 173.9 V
+218.5 252.1 V
+218.5 329.7 V
+218.5 407.9 V
+218.5 437.8 <10 V
+219.0 138.0 2
+243.0 138.0 3
+243.3 52.3 W1 to W2
+243.3 173.9 V
+243.3 252.1 V
+243.3 329.7 V
+243.3 407.9 V
+243.3 437.8 <10 V
+267.0 138.0 1
+267.5 54.6 B1 to B2
+267.5 173.9 V
+267.5 252.1 V
+267.5 329.7 V
+267.5 407.9 V
+267.5 437.8 <10 V
+286.0 54.6 Neutrals
+297.9 43.3 connected (
+297.9 90.1 ✓
+297.9 97.1 )
+317.5 41.6 j) Loop Impedance Tests
+317.5 158.3 (Refer
+317.5 187.3 220S047 Loop Impedance Testing Standard
+317.5 373.3 )
+333.3 41.6 Measured at the source/supply side of LV
+333.3 248.7 Measured
+345.1 41.6 fuses near the transformer
+345.1 246.5 Impedance
+367.0 263.5 0.08
+367.1 195.2 R to W
+367.1 300.5 Ω
+391.3 198.6 R to B
+391.3 300.5 Ω
+391.8 318.5 Acceptable loop impedance result to be less than 0.2 Ω –
+403.6 318.5 This value indicates connections to the transformer are
+416.0 195.2 W to B
+416.0 300.5 Ω
+416.0 318.5 electrically sound.
+440.2 175.6 R to neutral
+440.2 300.5 Ω
+465.0 172.7 W to neutral
+465.0 300.5 Ω
+489.2 175.6 B to neutral
+489.2 300.5 Ω
+515.0 41.6 k) LV Open Point Restoration
+515.0 181.3 (if connecting to an Energised LV Network)
+530.3 221.1 Location of Open Point
+530.3 494.0 Confirmed
+530.3 541.4 ✓
+551.0 125.0 Pole P-204
+551.6 43.3 LV Open Point 1
+564.0 431.6 LV open
+575.8 43.3 LV Open Point 2
+576.4 431.6 points
+588.2 431.6 restored to
+600.0 431.6 original
+600.6 43.3 LV Open Point 3
+611.8 431.6 status
+624.8 43.3 LV Open Point 4
+649.5 41.6 l) Testing Attestation
+661.3 41.6 I certify that the work to which this certificate applies has been done lawfully and safely and that the information in this
+673.2 41.6 certificate is correct and that the equipment is safe to energise
+695.7 41.6 Print Name
+695.7 297.1 Signed
+697.0 125.0 J. Smith
+727.2 297.1 ISN ID Number
+728.0 125.0 2026-12-01
+728.0 392.0 ISN1
+728.3 41.6 Date
+800.1 36.0 Authorised by:
+800.1 82.5 Head of Design and Asset Information
+800.1 208.2 |
+800.1 215.1 Classification:
+800.1 259.0 Electricity
+800.1 510.3 Page 3
+800.1 531.5 of
+800.1 539.2 4
+809.7 36.0 Document owner:
+809.7 94.2 Asset Information Manager
+819.3 36.0 Disclaimer:
+819.3 71.3 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.
+--- page 4
+64.5 41.6 Distribution Transformer
+79.0 441.1 Version 3
+79.0 480.7 –
+79.0 487.7 220F028B
+88.7 41.6 Commissioning Certificate
+90.8 419.2 Issued Date
+90.8 467.9 1 August 2025
+115.6 36.0 Document Control
+127.4 36.0 Version
+127.4 106.9 Date
+127.4 200.9 Change
+143.1 36.0 3
+143.1 106.9 1st August 2025
+143.1 200.9 Authorised by and Document Owner
+143.1 349.0 change
+800.1 36.0 Authorised by:
+800.1 82.5 Head of Design and Asset Information
+800.1 208.2 |
+800.1 215.1 Classification:
+800.1 259.0 Electricity
+800.1 510.3 Page 4
+800.1 531.5 of
+800.1 539.2 4
+809.7 36.0 Document owner:
+809.7 94.2 Asset Information Manager
+819.3 36.0 Disclaimer:
+819.3 71.3 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version.

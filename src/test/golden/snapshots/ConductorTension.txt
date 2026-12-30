@@ -1,0 +1,135 @@
+--- page 1
+29.1 449.3 Version 1
+29.1 488.4 2
+29.1 495.9 –
+29.1 503.0 360S014EQ
+42.2 414.0 Date Issued
+42.2 467.3 - 1 November 2023
+89.9 90.1 COMMISSIONING CONDUCTOR TENSIONING METHOD & RESULTS PER RUN FORM
+112.0 108.0 42 Example Road
+112.9 48.0 No./Street/Road..................................................................................................................................
+113.6 412.0 Test Contractor
+114.5 352.4 Company Name: .............................................................................................
+130.3 106.0 Hamilton
+130.3 262.0 Waikato
+130.3 432.0 A. Supervisor
+131.2 48.0 City/ Town:
+131.2 104.8 ……………………………………………
+131.2 200.0 .
+131.2 232.3 District:
+131.2 260.1 ………………………
+131.2 310.4 ..
+131.2 352.4 Site Supervisor Name: ...................................................................................
+146.8 101.0 50512345
+146.8 270.0 78901
+147.7 48.0 PCo W/O No.
+147.7 99.4 ……………………………………………
+147.7 194.6 ..
+147.7 232.3 CIWR No:
+147.7 265.6 ………………………
+147.7 352.4 Signed: ..............................................................................................................
+163.5 145.0 TC1234567
+163.5 259.0 IR-1
+164.4 48.0 Contractor Job Cost Code:
+164.4 143.1 ………………………
+164.4 234.4 IR No:
+164.4 257.7 …………………………
+164.9 404.0 J. Smith
+165.9 352.4 Name (Print): ...................................................................................................
+184.6 42.6 DETAILS:
+204.7 42.6 Pole Numbers at Planning stage
+220.4 103.0 WKT-1
+220.4 186.0 WKT-2
+220.4 409.0 ACSR
+221.3 42.6 Between Poles
+221.3 92.4 …………………………………..
+221.3 172.9 &
+221.3 183.1 ……………………………
+221.3 244.6 .
+221.3 246.3 ……
+221.3 347.5 Conductor Type
+221.3 402.8 :……………………………………………….
+238.5 42.6 Pole Numbers After Site Installation (confirmation of pole numbers)
+238.5 347.5 Checked (tick if no change to pole numbers)
+255.2 42.6 Between Poles
+255.2 92.4 …………………………………..
+255.2 172.9 &
+255.2 183.1 ……………………………
+255.2 244.6 .
+255.2 246.3 ……
+277.4 88.0 2026-12-01
+277.4 243.0 18°C
+277.4 396.0 10:30
+278.3 42.6 Date of Test
+278.3 84.6 ........................................... Ambient Temperature
+278.3 238.9 ……………………………..
+278.3 347.5 Time of Test:
+278.3 393.7 …………………………………………………….
+301.4 42.6 CONDUCTOR TENSIONING METHOD:
+318.5 42.6 CHECKED
+318.5 84.0 METHOD:
+318.5 281.9 DETAILS:
+340.8 313.0 2.0kN
+341.7 84.0 Dynamometer (Preferred Option)
+341.7 281.9 Tension:
+364.8 84.0 Sight Board or measurement of sag
+364.8 281.9 Span Length:
+364.8 329.0 ………………………………………………………………………….
+387.5 281.9 Sag:………………………………………………………………………………………
+410.6 84.0 3 Return Waves (Least Preferred Option)
+410.6 281.9 Time:…………………………………………………………………………………….
+433.3 281.9 Span Length: …………………………………………………………………………
+456.4 84.0 Photos must be included of readings and temperature
+479.6 42.6 CONDUCTOR CLEARANCE::
+496.7 42.6 Minimum clearance of conductor over Access Way / Road Crossing (if applicable)
+519.8 42.6 CHECKED
+519.8 84.0 TYPE:
+519.8 281.9 CLEARANCE:
+542.1 282.0 5.2m
+543.0 84.0 Access Way
+567.1 84.0 Road Crossing
+590.3 42.6 NOTES:
+607.4 42.6 Straining up or Sagging of conductors to the correct tension is required due to the impact on the following:
+624.6 42.6 1.
+624.6 84.0 Design loadings on poles
+641.3 42.6 2.
+641.3 84.0 Ground clearances
+657.8 42.6 3.
+657.8 84.0 Circuit to circuit mid span clearances
+674.5 42.6 4.
+674.5 84.0 Blowout and horizontal clearances
+691.2 42.6 5.
+691.2 84.0 Easements corridors
+707.8 42.6 6.
+707.8 84.0 Guy / Stay requirements
+787.3 42.6 Authorised by: General Manager of Electricity
+787.3 212.2 | Classification:
+787.3 259.8 Electricity
+796.7 42.6 Document owner: Head of Design and Asset information
+805.8 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+826.2 515.1 Page 1 of 2
+--- page 2
+23.4 462.8 Version 1
+23.4 501.8 2
+23.4 509.3 –
+23.4 516.5 360S014EQ
+36.6 427.4 Date Issued
+36.6 480.7 - 1 November 2023
+89.9 90.1 COMMISSIONING CONDUCTOR TENSIONING METHOD & RESULTS PER RUN FORM
+124.3 42.6 Tensioning conductors:
+141.4 42.6 A.
+141.4 84.0 Although the tension will be the same for each span in between two strain points, the sag will be different for different span lengths
+158.1 42.6 B.
+158.1 84.0 If the line is pulled up to the correct tension the sag will be correct
+174.7 42.6 C.
+174.7 84.0 Conversely, if the line is pulled up so the sag is correct for each span the tension will be correct.
+249.0 84.0 Test run ok
+249.9 42.6 Comments:
+249.9 84.0 …………………………………………………………………………………………………………………………………………………………
+272.6 42.6 …………………………………………………………………………………………………………………………………………………………………………
+787.3 42.6 Authorised by: General Manager of Electricity
+787.3 212.2 | Classification:
+787.3 259.8 Electricity
+796.7 42.6 Document owner: Head of Design and Asset information
+805.8 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+826.2 513.8 Page 2 of 2

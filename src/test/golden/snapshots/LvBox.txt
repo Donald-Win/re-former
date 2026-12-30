@@ -1,0 +1,75 @@
+--- page 1
+109.5 642.5 Version 12 360S014ED
+117.5 622.3 Date Issued - 1 November 2023
+137.7 353.0 As-Built LV Box Record
+155.7 42.7 No./Street/Road:
+156.1 340.6 Contractor:
+157.0 120.0 42 Example Road
+157.0 460.0 Test Contractor
+165.5 42.7 Town/District:
+166.0 340.6 Date Work Completed:
+167.0 120.0 Hamilton, Waikato
+167.0 460.0 2026-12-01
+175.3 42.7 Powerco WO No:
+175.8 340.6 Contractor Job Cost Code:
+177.0 120.0 50512345
+177.0 460.0 TC1234567
+185.3 42.7 CIWR/IR/ELE No.:
+185.8 340.6 Signed:
+187.0 120.0 78901
+218.1 453.8 Service or
+218.1 537.4 Number of
+218.1 646.1 Reason for
+222.9 601.8 Type of
+223.0 88.2 Equipment ID
+227.7 211.9 Address
+227.7 292.1 Manufacturer
+227.7 383.9 Model
+227.7 451.2 Distribution
+227.7 518.0 service fuse holders and
+227.7 647.7 removal /
+227.7 709.7 Owner
+230.7 49.7 No.
+232.5 602.1 change
+237.3 462.8 box
+237.3 543.4 ratings
+237.3 643.7 replacement
+241.4 499.8 Number of
+242.6 509.1 disconnects
+245.0 74.2 New
+245.0 130.3 Old
+254.6 46.1 1
+255.5 59.0 NEW-1
+255.5 115.0 OLD-1
+255.5 169.0 1 Test Road
+255.5 290.0 ABB
+255.5 347.0 M1
+255.5 452.0 Service
+255.5 498.0 2
+255.5 520.0 3x100A
+255.5 595.0 New
+255.5 695.0 Powerco
+264.4 45.6 2
+274.3 45.6 3
+284.1 45.6 4
+293.9 45.6 5
+303.8 45.6 6
+313.6 45.7 7
+323.5 45.6 8
+333.3 45.6 9
+343.2 44.4 10
+353.0 44.9 11
+362.8 44.4 12
+372.7 44.4 13
+382.5 44.3 14
+392.4 44.4 15
+402.2 44.4 16
+412.0 44.4 17
+421.9 44.4 18
+431.7 44.4 19
+441.7 43.9 20
+451.0 357.2 ADDITIONAL COMMENTS
+462.0 45.0 Box comment
+586.2 17.9 Authorised: GM Electricity
+586.2 371.9 As-Built LV Box Record
+586.2 760.3 Page 1

@@ -1,0 +1,161 @@
+--- page 1
+38.6 417.3 Version 13
+38.6 463.9 –
+38.6 471.0 Form-ID-360S014EE
+51.7 446.0 Date Issued
+51.7 499.3 - 1 July 2025
+85.2 188.9 AS-BUILT ELECTRICAL EQUIPMENT RECORD
+118.2 47.9 No./Street/Road
+118.2 303.3 Contractor:
+118.4 115.0 42 Example Road
+118.4 394.0 Test Contractor
+132.4 394.0 2026-12-01
+132.6 303.3 Date Work Completed:
+147.0 47.9 City/Town:
+147.0 303.3 Signed:
+147.4 115.0 Hamilton
+161.4 47.9 District:
+161.4 303.3 Name (Print):
+162.4 115.0 Waikato
+162.4 394.0 J. Smith
+168.4 490.0 78901
+175.8 47.9 Powerco Workorder Number:
+175.8 303.3 Customer Works Application Number:
+176.4 170.0 50512345
+202.0 47.9 EQUIPMENT DETAILS:
+217.8 77.7 New Powerco Equipment ID:
+217.8 251.9 Old Powerco Equipment ID:
+217.8 432.9 Location Pole/Site ID:
+240.4 118.4 EQ-002
+240.4 289.4 EQ-001
+262.3 105.1 Manufacturer:
+262.3 291.5 Model:
+262.3 455.6 Serial No:
+284.4 124.5 ABB
+284.4 296.2 M-X
+284.4 464.3 SN-1
+317.0 47.9 EQUIPMENT TYPE:
+317.0 115.0 (Please Tick)
+332.1 62.1 Flicker ABS
+332.1 236.6 Ring Main Unit
+332.1 411.8 Solid Link
+346.5 62.1 Fused ABS
+346.5 236.6 Circuit Breaker
+346.5 411.8 TX Fuse
+360.9 62.1 Standard ABS
+360.9 236.6 Recloser/Sectionaliser
+360.9 411.8 Line Fuse
+375.3 62.1 Load Break Switch
+375.3 236.6 Voltage Regulator
+375.3 411.8 Knife Link
+389.7 62.1 Vacuum Load Break Switch
+389.7 236.6 Generator
+389.7 411.8 Lightning Arrester
+404.1 62.1 Earth Switch
+404.1 236.6 Other Equipment Type (specify):
+430.4 47.9 REPLACEMENT DETAILS:
+430.4 137.4 (Please Tick)
+445.5 47.9 Type of Change:
+445.5 172.6 New
+445.5 270.9 Removed
+445.5 369.2 Replaced
+459.9 47.9 Ownership:
+459.9 172.6 Powerco
+459.9 270.9 Private
+459.9 369.2 Other (specify):
+475.0 47.9 Reason for Removal:
+518.3 47.9 EQUIPMENT RATING:
+534.2 47.9 Note: For RMU Switches, list open/closed state for each switch way
+550.0 47.9 Equipment ID
+550.0 137.3 Normal State (tick)
+550.0 292.0 Operating Voltage
+550.0 397.2 Voltage Rating
+550.0 481.2 Fuse Size
+564.4 45.0 SW1
+564.4 290.0 11kV
+564.4 395.0 11kV
+564.4 480.0 100A
+565.2 151.6 Open
+565.2 221.9 Closed
+579.6 151.6 Open
+579.6 221.9 Closed
+593.9 151.6 Open
+593.9 221.9 Closed
+608.3 151.6 Open
+608.3 221.9 Closed
+622.8 151.6 Open
+622.8 221.9 Closed
+649.1 47.9 ADDITIONAL DETAIL:
+649.1 126.5 (Please Tick)
+664.2 47.9 Remote Controlled:
+664.2 172.6 Yes
+664.2 270.9 No
+678.6 47.9 Remote Indication:
+678.6 172.6 Yes
+678.6 270.9 No
+703.9 47.9 Comments and additional information:
+718.4 45.0 ok
+805.7 42.6 Authorised by: Head of Design and Asset Information
+805.7 233.7 | Classification: Electricity
+814.9 42.6 Document owner: Asset Information Manager
+824.3 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+824.3 519.8 Page 1 of 3
+--- page 2
+41.5 659.3 Version 13
+41.5 705.8 –
+41.5 712.9 Form-ID-360S014EE
+54.5 687.9 Date Issued
+54.5 741.2 - 1 July 2025
+88.0 312.9 AS-BUILT ELECTRICAL EQUIPMENT RECORD
+108.3 48.7 EQUIPMENT DETAILS IF MORE THAN ONE ITEM ON SITE:
+127.2 53.5 Installed (I)
+132.1 620.9 Operating
+132.1 689.0 Voltage
+137.1 71.3 or
+137.1 115.8 Equipment ID
+137.1 199.2 Equipment Type
+137.1 310.1 Manufacturer
+137.1 422.3 Model
+137.1 517.6 Serial Number
+137.1 751.2 Fuse Size
+142.0 625.2 Voltage
+142.0 692.3 Rating
+146.9 49.9 Removed (R)
+169.5 75.8 I
+169.5 110.0 EQ2
+169.5 180.0 Line Fuse
+553.4 35.4 Authorised by: Head of Design and Asset Information
+553.4 264.9 | Classification: Electricity
+562.7 35.4 Document owner: Asset Information Manager
+572.0 35.4 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+572.0 727.8 Page 2 of 3
+--- page 3
+38.6 659.3 Version 13
+38.6 705.8 –
+38.6 712.9 Form-ID-360S014EE
+51.7 687.9 Date Issued
+51.7 741.2 - 1 July 2025
+85.2 312.9 AS-BUILT ELECTRICAL EQUIPMENT RECORD
+103.7 35.4 Document Control
+128.2 35.4 Version
+128.2 113.4 Date
+128.2 269.1 Change
+136.9 118.1 st
+139.0 35.6 12
+139.0 113.7 1
+139.0 123.1 November 2023
+139.0 269.5 First version of standalone form under 360S014 Standard
+152.2 35.6 13
+152.2 113.7 1st July 2025
+152.2 269.5 Authorised by and Document Owner change.
+165.0 269.5 Format and layout change.
+177.9 269.5 Added Generator to Type of Equipment.
+190.7 269.5 Free field to confirm reason for removal, tick boxes removed.
+203.5 269.5 Additional space to list Equipment Normal State where more than one required.
+216.3 269.5 Removed Equipment Mounting, Counter Readings and Equipment Placement.
+229.1 269.5 Rows added to provide more information within the same form when more than one equipment on site.
+556.2 35.4 Authorised by: Head of Design and Asset Information
+556.2 264.9 | Classification: Electricity
+565.4 35.4 Document owner: Asset Information Manager
+574.8 35.4 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+574.8 727.8 Page 3 of 3

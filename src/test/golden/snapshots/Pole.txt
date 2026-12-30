@@ -1,0 +1,286 @@
+--- page 1
+35.9 409.5 Version 13
+35.9 456.1 –
+35.9 463.2 Form-ID-360S014EC
+48.8 440.6 Date Issued
+48.8 493.9 - 1 July 2025
+82.3 237.4 AS-BUILT POLE RECORD
+115.4 115.0 42 Example Road
+115.4 395.0 Test Contractor
+115.6 47.9 No./Street/Road
+115.6 303.3 Contractor:
+129.4 395.0 2026-12-01
+130.0 303.3 Date Work Completed:
+143.4 115.0 Hamilton
+144.4 47.9 City/Town:
+144.4 303.3 Signed:
+158.4 115.0 Waikato
+158.4 395.0 J. Smith
+158.8 47.9 District:
+158.8 303.3 Name (Print):
+172.4 165.0 50512345
+172.4 451.0 78901
+173.2 47.9 Powerco Workorder Number:
+173.2 303.3 Customer Works Application Number:
+198.6 47.9 POLE DETAILS:
+214.3 86.8 Powerco New Pole ID(s):
+214.3 262.5 Powerco Old Pole ID:
+214.3 435.1 GPS Co-ordinates:
+229.5 386.1 North:
+233.4 104.8 WKT-2
+233.4 244.8 WKT-1
+243.9 386.1 East:
+258.6 386.1 Altitude above sea level (ASL):
+259.0 76.0 Manufacturers Unique Pole ID:
+259.0 245.0 New Pole Manufactured Date:
+281.4 108.1 GP-1
+314.2 47.9 POLE DETAILS
+314.2 98.1 :
+314.2 102.5 (Please Tick)
+329.3 47.9 Type of Pole Activity:
+329.3 160.3 New
+329.3 235.0 Removed
+329.3 311.6 Replaced
+329.3 403.2 Relocation
+329.3 481.4 Label Replaced
+343.7 47.9 Cross-arm Activity:
+343.7 160.3 New
+343.7 235.0 Removed
+343.7 311.6 Replaced
+358.1 47.9 Pole Loading:
+358.1 160.3 Angle
+358.1 235.0 In Line
+358.1 311.6 Road Crossing
+358.1 403.2 Take Off
+358.1 481.4 Termination
+372.5 47.9 GPS Required:
+372.5 160.3 Yes
+372.5 235.0 No
+386.9 47.9 Pole Condition:
+386.9 160.3 New
+386.9 235.0 Pre-Used
+401.3 47.9 Ownership:
+401.3 160.3 Powerco
+401.3 235.0 Private
+401.3 311.6 Other (specify):
+415.7 47.9 Shared Use:
+415.7 160.3 Fibre
+415.7 235.0 Chorus
+415.7 311.6 Other (specify):
+430.9 47.9 Reason for removal:
+457.6 47.9 NEW POLE CODE AND MANUFACTURER:
+457.6 199.9 (Please Tick)
+473.5 47.9 Where Goldpine and Dulhunty poles are installed please state Manufacturers Unique Pole ID above.
+488.6 61.9 B9.5 (Busck)
+488.6 189.8 B10.0 (Busck)
+488.6 312.2 B10.5 (Busck)
+488.6 444.8 B11.0 (Busck)
+503.0 61.9 B12.4 (Busck)
+503.0 189.8 B12.5 (Busck)
+503.0 312.2 B13.65 (Busck)
+503.0 444.8 B14.85 (Busck)
+517.4 61.9 B15.5 (Busck)
+517.4 189.8 B18.5 (Busck)
+517.4 312.2 9m (9kN) Goldpine
+517.4 444.8 10m (9kN) Goldpine
+531.8 61.9 10m (12kN) Goldpine
+531.8 189.8 11m (9kN) Goldpine
+531.8 312.2 11m (12kN) Goldpine
+531.8 444.8 12m (12kN) Goldpine
+546.9 61.9 DULHUNTY (State Pole Code, kN & Length):
+562.8 61.9 IUP (Steel) (State kN & Length):
+578.7 61.9 Other (State Manufacturer, kN & Length):
+605.0 47.9 NEW POLE INFORMATION:
+605.0 147.7 (Please Tick)
+620.1 61.9 1 Pole
+620.1 191.2 1 ½ Pole
+620.1 313.5 2 Pole
+620.1 446.5 3 Pole
+634.5 61.9 4 Pole
+634.5 191.2 H Pole
+634.5 313.5 Double
+634.5 446.5 Stay Pole
+649.7 61.9 Other: (Specify type)
+803.6 42.6 Authorised by:
+803.6 93.3 Head of Design and Asset Information
+803.6 246.9 |
+803.6 255.5 Classification:
+803.6 304.1 Electricity
+812.3 42.6 Document owner:
+812.3 106.7 Asset Information Manager
+820.8 42.6 Disclaimer:
+820.8 81.9 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+820.8 514.3 Page 1 of 4
+--- page 2
+35.9 409.5 Version 13
+35.9 456.1 –
+35.9 463.2 Form-ID-360S014EC
+48.8 440.6 Date Issued
+48.8 493.9 - 1 July 2025
+82.3 237.4 AS-BUILT POLE RECORD
+106.2 47.9 EQUIPMENT ON POLE:
+106.2 131.9 Fill in an Equipment Record Form for any of the following:
+106.2 353.4 (Please Tick)
+122.1 47.9 Equipment
+122.1 173.9 ID
+122.1 299.8 Equipment
+122.1 433.0 ID
+134.4 175.0 EQ1
+137.2 62.2 ABS
+137.2 314.0 Links
+151.6 62.2 Drop out Fuse
+151.6 314.0 Transformer
+166.0 62.2 Regulator
+166.0 314.0 Sectionliser/Recloser
+180.4 62.2 Fault Indicator
+180.4 314.0 Other: (Specify type)
+194.8 62.2 Lightning Arrester
+220.2 47.9 POLE ACCESSORIES:
+220.2 126.4 (Please tick)
+235.3 61.8 Possum Guard
+235.3 232.1 Streetlight Fitting
+235.3 401.6 Aerial Stay
+249.7 61.8 Climbers
+249.7 232.1 Ground Stay
+249.7 401.6 Platform
+264.2 61.8 HV Cable Riser
+264.2 232.1 Control Box (stipulate purpose):
+278.6 61.8 Bird Spikes
+278.6 232.1 Other (specify):
+304.4 47.9 CONDUCTOR DETAILS:
+320.2 47.9 Number of Pole Service Connections:
+320.2 310.1 Address(s) of Service(s) from Pole:
+335.7 54.7 Level
+335.7 100.0 Existing (E) or New (N)
+335.7 221.3 Conductor Size
+335.7 361.8 Material
+335.7 474.6 Insulation Type
+351.4 58.0 1
+351.4 130.0 E
+351.4 191.0 95mm²
+351.4 310.0 ACSR
+351.4 450.0 Bare
+473.1 47.9 CROSSARM DETAILS
+473.1 125.1 (see below for example values)
+473.1 246.7 :
+490.6 98.2 Existing (E)
+490.6 162.4 Rated
+494.9 55.3 Level
+494.9 210.3 End Size
+494.9 264.7 Length
+494.9 316.3 # Arms
+494.9 376.8 Insulator Type
+494.9 456.9 Arm Material
+494.9 520.1 # Wires
+499.3 97.9 or New (N)
+499.3 158.8 Voltage
+516.4 58.0 1
+516.4 113.0 N
+516.4 158.0 11
+516.4 216.0 A
+516.4 265.0 20
+516.4 320.0 1
+516.4 375.0 PN
+516.4 475.0 T
+516.4 520.0 3
+626.0 462.0 T = Timber
+630.2 49.4 Example
+630.2 157.5 LV, LVTX,
+630.2 204.3 B = 100x100
+630.2 262.7 20 = 2m
+634.5 106.3 E or N
+634.5 318.7 1 or 2
+634.5 382.4 See below
+634.5 464.7 S = Steel
+634.5 522.8 2 to 6
+638.9 52.7 Values
+638.9 162.5 11, 33
+638.9 203.8 D = 100x150
+638.9 259.9 23 = 2.3m
+643.2 453.6 C = Composite
+659.6 111.0 PN = Pin (LV)
+659.6 240.9 T = Termination
+659.6 428.1 DP = Delta Post
+668.1 109.0 PS = Post (HV)
+668.1 218.9 TT = Termination Termination
+668.1 364.9 DTPS5T = Delta Termination Post Termination (5x Post)
+669.6 49.9 Insulator
+676.8 116.7 B = Blank
+676.8 190.1 TPS6T = Termination Post Termination (6x Post)
+676.8 408.6 EDO = Expulsions Drop Out
+678.2 56.2 Type
+686.7 47.9 Examples
+697.5 235.6 Refer to drawing A3:1030465 for a full set of codes
+803.6 42.6 Authorised by:
+803.6 93.3 Head of Design and Asset Information
+803.6 246.9 |
+803.6 255.5 Classification:
+803.6 304.1 Electricity
+812.3 42.6 Document owner:
+812.3 106.7 Asset Information Manager
+820.8 42.6 Disclaimer:
+820.8 81.9 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+820.8 514.3 Page 2 of 4
+--- page 3
+35.9 409.5 Version 13
+35.9 456.1 –
+35.9 463.2 Form-ID-360S014EC
+48.8 440.6 Date Issued
+48.8 493.9 - 1 July 2025
+82.3 237.4 AS-BUILT POLE RECORD
+104.7 47.9 WORK PLAN AND DESCRIPTION:
+121.9 47.9 Illustrate asset location if the pole is new or has been moved more than one (1) metre. Any circuit must show the previous pole,
+131.8 47.9 with number, to which the circuit is connected.
+131.8 234.7 Show any LV break positions.
+234.5 184.3 Wire
+240.7 149.3 Rod
+526.4 47.9 Describe the work performed:
+540.4 48.0 Installed pole.
+803.6 42.6 Authorised by:
+803.6 93.3 Head of Design and Asset Information
+803.6 246.9 |
+803.6 255.5 Classification:
+803.6 304.1 Electricity
+812.3 42.6 Document owner:
+812.3 106.7 Asset Information Manager
+820.8 42.6 Disclaimer:
+820.8 81.9 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+820.8 514.3 Page 3 of 4
+--- page 4
+35.9 409.5 Version 13
+35.9 456.1 –
+35.9 463.2 Form-ID-360S014EC
+48.8 440.6 Date Issued
+48.8 493.9 - 1 July 2025
+82.3 237.4 AS-BUILT POLE RECORD
+100.8 42.6 Document Control
+126.4 42.6 Version
+126.4 120.0 Date
+126.4 208.6 Change
+137.7 124.8 st
+139.7 43.0 12
+139.7 120.4 1
+139.7 129.9 November 2023
+139.7 209.0 First version of standalone form under 360S014 Standard
+155.5 43.0 13
+155.5 120.4 1st July 2025
+155.5 209.0 Authorised by and Document Owner change
+168.3 209.0 Format and layout change
+181.1 209.0 Replaced CIWR to Customer Works Application
+193.9 209.0 Removed reason tick box due to limited and replaced with space to be specified
+206.8 209.0 Removed material type under the new pole information section
+219.5 209.0 Added Goldpine pole tick boxes to select from
+232.3 209.0 Specified Unique Pole ID required for Goldpine and Dulhunty poles
+245.2 209.0 Added Bird Spikes to pole accessories
+258.0 209.0 Replaced crossarms details with new structure models with an example
+270.8 209.0 Separated conductor information from crossarm details
+803.6 42.6 Authorised by:
+803.6 93.3 Head of Design and Asset Information
+803.6 246.9 |
+803.6 255.5 Classification:
+803.6 304.1 Electricity
+812.3 42.6 Document owner:
+812.3 106.7 Asset Information Manager
+820.8 42.6 Disclaimer:
+820.8 81.9 Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+820.8 514.3 Page 4 of 4

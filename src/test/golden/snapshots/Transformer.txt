@@ -1,0 +1,182 @@
+--- page 1
+26.6 449.3 Version 1
+26.6 488.4 2
+26.6 495.9 –
+26.6 503.0 360S014EG
+39.7 414.0 Date Issued
+39.7 467.3 - 1 November 2023
+75.2 212.5 AS-BUILT TRANSFORMER RECORD
+96.4 115.0 42 Example Road
+96.4 440.0 Test Contractor
+98.3 48.0 No./Street/Road..................................................................................................................................
+99.9 354.0 Contractor: .......................................................................................................
+114.4 115.0 Hamilton
+114.4 250.0 Waikato
+114.4 440.0 2026-12-01
+116.4 48.0 City/ Town: .....................
+116.4 128.8 ………………………………
+116.4 201.1 District: ............................................................
+116.4 354.0 Date Work Completed: .................................................................................
+131.4 115.0 50512345
+131.4 250.0 78901
+133.1 48.0 PCo W/O No. ................................................................
+133.1 201.1 CIWR No: .........................................................
+133.1 354.0 Signed: ...............................................................................................................
+148.4 160.0 TC1234567
+149.4 440.0 J. Smith
+149.8 48.0 Contractor Job Cost Code:
+149.8 144.0 .................
+149.8 181.8 .......................................................................................
+151.2 354.0 Name (Print): ....................................................................................................
+173.9 42.6 DETAILS:
+189.0 62.1 Transformer Site ID:
+189.0 213.5 Pole ID:
+189.0 331.9 Zone Substation:
+189.0 484.5 Feeder ID:
+203.4 83.1 TX-789
+203.4 210.4 WKT-99
+203.4 344.2 Pyes Pa
+203.4 494.7 F01
+231.8 466.1 Removal Only
+232.0 42.6 Installation Type:
+232.0 167.8 New
+232.0 238.7 Refurbished
+232.0 337.9 Emergency / Stock
+253.6 42.6 Ownership:
+253.6 167.8 Powerco
+253.6 238.7 Customer
+253.6 337.9 Other (specify)
+286.0 42.6 DESCRIPTION:
+303.0 214.1 Issued/Installed
+303.0 425.0 Removed/Returned
+319.4 182.8 11kV
+319.4 282.6 400V
+319.8 466.1 LV:
+320.0 42.6 Voltage:
+320.0 147.3 HV:
+320.0 245.8 LV:
+320.0 359.1 HV:
+336.7 487.4 Bushing
+336.9 42.6 Connection Type:
+336.9 167.8 Bushing
+336.9 267.1 Bushing
+336.9 380.7 Bushing
+353.6 487.4 Cable Box
+353.8 167.8 Cable Box
+353.8 267.1 Cable Box
+353.8 380.7 Cable Box
+370.5 487.4 Dead Break
+370.6 167.8 Dead Break
+370.6 267.1 Dead Break
+370.6 380.7 Dead Break
+387.4 487.4 Pitch Box
+387.5 167.8 Pitch Box
+387.5 267.1 Resin
+387.5 380.7 Pitch Box
+407.5 42.6 Capacity:
+407.5 320.5 kVA
+407.5 544.2 kVA
+408.4 232.9 100
+430.4 42.6 Phases:
+430.4 206.2 Three / One / SWER
+430.4 424.0 Three / One / SWER
+453.2 42.6 Serial Number:
+453.4 234.8 S1
+473.0 487.4 Plastic
+473.1 167.8 Pole Mount
+473.1 267.1 Plastic
+473.1 380.7 Pole Mount
+475.9 42.6 Enclosure Type:
+488.5 42.6 Photo to be included
+491.1 487.4 Building
+491.2 167.8 Fibreglass
+491.2 267.1 Building
+491.2 380.7 Fibreglass
+508.0 487.4 Metal Cover
+508.2 167.8 Fenced
+508.2 267.1 Metal Cover
+508.2 380.7 Fenced
+525.1 167.8 Customer Premise
+525.1 380.7 Customer Premise
+544.4 230.3 RX-4
+545.0 42.6 Enclosure Model:
+566.9 42.6 Transformer Type:
+567.8 161.7 Bearer
+567.8 196.9 Grnd Mount
+567.8 252.3 Hanger
+567.8 290.9 Pedestal
+567.8 379.5 Bearer
+567.8 414.8 Grnd Mount
+567.8 470.2 Hanger
+567.8 508.7 Pedestal
+589.4 231.5 ABB
+590.7 42.6 Make:
+612.4 234.1 M1
+613.7 42.6 Model:
+636.4 228.7 PASS
+636.8 42.6 Volt Test:
+636.8 359.1 Reason for Removal:
+656.5 487.4 Vegetation
+656.6 42.6 Tap Setting %:
+656.6 157.7 -10
+656.6 183.5 -7.5
+656.6 212.1 -5
+656.6 234.9 -2.5
+656.6 263.7 0
+656.6 283.2 +2.5
+656.6 314.1 +5
+656.6 380.7 Relocation
+673.4 487.4 Reconstruction
+673.5 42.6 MDI Fitted:
+673.5 167.8 YES
+673.5 267.1 NO
+673.5 380.7 Site Dismantled
+690.2 487.4 End of Life
+690.4 229.4 200/5
+690.5 42.6 CT Ratio:
+690.5 380.7 Vehicle Accident
+707.2 487.4 Faulty
+707.4 42.6 Earth Test:
+707.4 147.3 1:
+707.4 160.0 3.2
+707.4 205.7 2:
+707.4 221.0 2.8
+707.4 255.3 Total MEN:
+707.4 300.0 1.5
+707.4 380.7 Capacity Change
+725.4 175.0 100A
+725.4 275.0 400A
+726.1 147.3 HV:
+726.1 245.8 LV:
+726.8 42.6 Fuse Size:
+735.0 487.4 Vandalism
+735.1 380.7 Adverse Weather
+743.4 42.6 LV Disconnector:
+746.0 147.3 Make:
+746.0 245.8 Model:
+763.4 178.0 Waikato Depot
+766.2 42.6 Removed to Store (stipulate location): ............................................................................................................................................................................................................
+787.0 42.6 Authorised by: General Manager of Electricity
+787.0 212.2 | Classification:
+787.0 259.8 Electricity
+796.7 42.6 Document owner: Head of Design and Asset information
+805.9 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+826.2 515.1 Page 1 of 2
+--- page 2
+24.4 466.5 Version 1
+24.4 505.5 2
+24.4 513.1 –
+24.4 520.2 360S014EG
+37.6 431.1 Date Issued
+37.6 484.5 - 1 November 2023
+75.2 212.5 AS-BUILT TRANSFORMER RECORD
+98.4 60.0 Line one
+99.9 42.6 Comments: ............................................................................................................................................................................................................................................................................
+112.4 60.0 Line two
+113.4 43.2 ...................................................................................................................................................................................................................................................................................................
+787.0 42.6 Authorised by: General Manager of Electricity
+787.0 212.2 | Classification:
+787.0 259.8 Electricity
+796.7 42.6 Document owner: Head of Design and Asset information
+805.9 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
+826.2 513.8 Page 2 of 2

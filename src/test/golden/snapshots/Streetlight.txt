@@ -1,0 +1,79 @@
+--- page 1
+30.5 451.3 Version 1
+30.5 490.3 2
+30.5 497.9 –
+30.5 505.0 360S014EK
+43.6 414.0 Date Issued
+43.6 467.3 - 1 November 2023
+75.8 147.6 AS-BUILT STREETLIGHT ALTERATION/INSTALLATION RECORD
+96.3 116.9 42 Example Road
+97.9 402.0 Test Contractor
+98.9 48.0 No./Street/Road..................................................................................................................................
+100.5 354.0 Contractor: .......................................................................................................
+114.5 97.3 Hamilton
+114.5 235.5 Waikato
+114.5 445.7 2026-12-01
+117.1 48.0 City/ Town: .....................
+117.1 128.8 ………………………………
+117.1 201.1 District: ............................................................
+117.1 354.0 Date Work Completed: .................................................................................
+131.1 103.4 50512345
+131.1 240.0 78901
+133.7 48.0 PCo W/O No. ................................................................
+133.7 201.1 CIWR No: .........................................................
+133.7 354.0 Signed: ...............................................................................................................
+147.8 149.9 TC1234567
+149.2 406.6 J. Smith
+150.4 48.0 Contractor Job Cost Code:
+150.4 144.0 .................
+150.4 181.8 .......................................................................................
+151.8 354.0 Name (Print): ....................................................................................................
+174.5 42.6 STREETLIGHT POLE DETAILS:
+200.3 94.9 Name of Owner:
+200.3 284.9 Light/Pole ID:
+200.3 459.2 GPS Rover File No:
+216.3 105.9 Council
+216.3 296.0 LP-1
+216.3 468.5 GPS-1
+238.0 119.9 Goldpine
+238.0 286.5 Timber
+238.0 490.0 9
+240.7 42.6 Pole Manufacturer: ............................................................
+240.7 232.1 Pole Material: ...............................................................
+240.7 409.4 Pole Height (metres): ..............................................................
+270.5 42.6 CONDUCTOR DETAILS:
+285.1 263.3 1
+285.1 396.0 16
+285.1 514.7 Cu
+287.7 62.1 Overhead
+287.7 154.2 Underground
+287.7 232.1 Phases: ................................
+287.7 331.3 Cable Size (mm): ..........................
+287.7 451.9 Material (Cu/Al): ...............................................
+320.0 42.6 STREETLIGHT LAMP DETAILS:
+335.1 202.3 Date:
+335.1 324.4 Lamp Wattage:
+335.1 476.3 Lamp Type:
+350.6 193.4 01/12/26
+350.6 341.1 150W
+350.6 481.3 HPS
+353.2 42.6 Light Removed:
+373.8 193.1 01/12/26
+373.8 342.1 40W
+373.8 481.1 LED
+376.4 42.6 Light Installed:
+407.7 62.1 Dusk / Dawn
+407.7 168.3 Dusk / Midnight
+428.8 42.6 Dimensioned PLAN (Include North arrow in circle)
+536.7 181.6 Wire
+542.9 146.6 Rod
+742.1 42.6 Dimension cables in road reserve and at right angles to known reference points.
+754.7 42.6 For rural areas only
+754.7 110.8 –
+754.7 117.0 show number of spans to nearest Distribution Transformer and the Transformer number.
+811.6 42.8 Authorised by: General Manager of Electricity
+811.6 212.4 | Classification:
+811.6 260.0 Electricity
+811.6 502.5 Page 1 of 1
+821.2 42.6 Document owner: Head of Design and Asset information
+830.4 42.6 Disclaimer: Versions of this document printed, copied, or otherwise distributed are not considered the authoritative version
