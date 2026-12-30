@@ -1,50 +1,19 @@
 // Extracts positioned text from a PDF so tests can compare what is printed where.
 // Coordinates are reported top-origin (like the app's drawing helpers) and rounded
 // to 0.1pt, so the golden files stay stable across runs.
-import path from 'node:path'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
-
-// pdfjs needs a few browser globals when it loads in Node. Text extraction never
-// renders, so stubs are enough.
-if (typeof globalThis.DOMMatrix === 'undefined') {
-  globalThis.DOMMatrix = class DOMMatrix {
-    constructor() { this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.e = 0; this.f = 0 }
-  }
-}
-if (typeof Uint8Array.prototype.toHex !== 'function') {
-  Uint8Array.prototype.toHex = function toHex() {
-    return Array.from(this, b => b.toString(16).padStart(2, '0')).join('')
-  }
-}
-// Math.sumPrecise is a newer API that pdfjs calls when it reads font metrics.
-if (typeof Math.sumPrecise !== 'function') {
-  Math.sumPrecise = values => {
-    let sum = 0
-    for (const v of values) sum += v
-    return sum
-  }
-}
-if (typeof Promise.try !== 'function') {
-  Promise.try = (fn, ...args) => new Promise(resolve => resolve(fn(...args)))
-}
-if (typeof globalThis.Path2D === 'undefined') globalThis.Path2D = class Path2D {}
-const pdfjs = await import('pdfjs-dist/build/pdf.mjs')
-const pdfjsRoot = path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'))
+import { loadPdfjs, pdfjsAssetDirs } from './pdfjsLoader.js'
 
 const r1 = n => Math.round(n * 10) / 10
 
 export async function extractPages(bytes) {
+  const pdfjs = await loadPdfjs()
   const task = pdfjs.getDocument({
     data: new Uint8Array(bytes),
     isEvalSupported: false,
     disableFontFace: true,
     useSystemFonts: false,
     verbosity: 0,
-    cMapUrl: path.join(pdfjsRoot, 'cmaps') + path.sep,
-    cMapPacked: true,
-    // Standard font metrics (Helvetica and friends) ship inside pdfjs-dist.
-    standardFontDataUrl: path.join(pdfjsRoot, 'standard_fonts') + path.sep,
+    ...pdfjsAssetDirs(),
   })
   const doc = await task.promise
 

@@ -13,6 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { extractPages, formatGolden } from '../helpers/pdfText'
+import { extractGraphics, formatGraphics } from '../helpers/pdfGraphics'
 import { installServiceFetch, restoreFetch, hasServiceFiles } from '../helpers/serviceFiles'
 import { FIXTURES } from './fixtures'
 
@@ -48,7 +49,9 @@ describe.skipIf(!hasServiceFiles())('generator golden files', () => {
     it(name, async () => {
       const generate = await GENERATORS[name]()
       const bytes = await generate(FIXTURES[name], [])
-      const got = formatGolden(await extractPages(bytes))
+      // Printed text (position and string), then vector drawing (ticks, plan lines,
+      // circles) with its colour, width and bounding box.
+      const got = formatGolden(await extractPages(bytes)) + formatGraphics(await extractGraphics(bytes))
       const file = path.join(SNAP_DIR, `${name}.txt`)
 
       if (UPDATE) {
