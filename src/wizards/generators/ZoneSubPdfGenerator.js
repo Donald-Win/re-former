@@ -2,128 +2,129 @@
  * ZoneSubPdfGenerator.js — PDF generator for 360S014EF
  * (AS-Built Zone Substation Equipment Record).
  *
- * This form spans 2 pages:
- *   Page 1 — header, maintenance/modification section, new/replacement section.
- *   Page 2 — additional equipment table (up to 11 rows, see GRIDS).
+ * Page 1: header values, maintenance and replacement blocks.
+ * Page 2: equipment table, 13 rows, landscape (uses the page's own height).
  *
- * Two whole sections on page 1 (maintenance, replacement) are only filled in
- * when their "applies" toggle is on — each field's value() function checks
- * that toggle itself and returns '' otherwise, so a leftover value from a
- * toggle the user switched off again never bleeds onto the PDF (matching the
- * original's `if (d.xApplies) { ... }` block guard).
- *
- * Coordinate convention
- * ─────────────────────
- * All Y values are TOP-ORIGIN (CSS / screen style). renderFields converts
- * them to pdf-lib bottom-origin internally.
+ * Positions and limits come from shared/formLimits.js, the same file the wizard uses.
+ * Values that arrive from the project or My Details (not typed on this form) are fitted:
+ * shrunk to 6.5pt if needed, then cut as a last resort, with a console warning.
  *
  * @param {object} d      - Wizard form state (see ZoneSubWizard.jsx)
  * @param {Array}  photos - Array of { dataUrl: string, name?: string }
  * @returns {Promise<Uint8Array>}
  */
 
-import { openFormTemplate, createPageDrawer, DEFAULT_INK, A4_HEIGHT } from '../../shared/pdfDrawUtils'
-import { renderFields, renderGridRow } from '../../shared/pdfFieldRenderer'
+import { openFormTemplate, createPageDrawer, DEFAULT_INK, drawSignature } from '../../shared/pdfDrawUtils'
 import { appendPhotosToPdf } from '../../shared/appendPhotosToPdf'
+import { ZONE_SUB } from '../../shared/formLimits'
+import { placeInLines } from '../../shared/textFit'
 
 const getTemplateUrl = () =>
   `${import.meta.env.BASE_URL}forms/360S014EF.pdf`
 
-// All text on this form is 8pt.
-const FS = 8
+const FS = ZONE_SUB.size
+const MIN_FS = 6.5
 
-// ─────────────────────────────────────────────────────────────────────────────
-// FIELDS
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const FIELDS = {
-
-  // ── Page 1 — Header ──────────────────────────────────────────────────────────
-  p1: {
-    substation:            { type: 'text', align: 'left', x:  50, y:  87, size: FS, value: d => d.substation },
-    streetRoad:            { type: 'text', align: 'left', x:  50, y: 105, size: FS, value: d => d.streetRoad },
-    contractor:            { type: 'text', align: 'left', x: 310, y: 105, size: FS, value: d => d.contractor },
-    cityTown:              { type: 'text', align: 'left', x:  50, y: 120, size: FS, value: d => d.cityTown },
-    district:              { type: 'text', align: 'left', x: 200, y: 120, size: FS, value: d => d.district },
-    dateWorkCompleted:     { type: 'text', align: 'left', x: 310, y: 120, size: FS, value: d => d.dateWorkCompleted },
-    pcoWONo:               { type: 'text', align: 'left', x:  50, y: 135, size: FS, value: d => d.pcoWONo },
-    ciwrNo:                { type: 'text', align: 'left', x: 185, y: 135, size: FS, value: d => d.ciwrNo },
-    contractorJobCostCode: { type: 'text', align: 'left', x:  90, y: 150, size: FS, value: d => d.contractorJobCostCode },
-    namePrint:             { type: 'text', align: 'left', x: 310, y: 150, size: FS, value: d => d.namePrint },
-    signed:                { type: 'signature', x: 310, y: 130, maxW: 120, maxH: 22, value: d => d.signed },
-
-    // ── Maintenance / Modification — only drawn when d.maintenanceApplies ────
-    maintenanceEquipmentId:          { type: 'text', align: 'left', x:  90, y: 210, size: FS, value: d => (d.maintenanceApplies ? d.maintenanceEquipmentId : '') },
-    maintenanceParentEquipmentId:    { type: 'text', align: 'left', x: 235, y: 210, size: FS, value: d => (d.maintenanceApplies ? d.maintenanceParentEquipmentId : '') },
-    maintenanceEquipmentDescription: { type: 'text', align: 'left', x: 415, y: 210, size: FS, value: d => (d.maintenanceApplies ? d.maintenanceEquipmentDescription : '') },
-    maintenanceDescription: {
-      type: 'wrap', x: 50, y: 249, maxWidth: 495, size: FS, lineHeight: 12, maxLines: 5,
-      value: d => (d.maintenanceApplies ? d.maintenanceDescription : ''),
-    },
-
-    // ── New / Replacement — only drawn when d.replacementApplies ─────────────
-    newEquipmentId:     { type: 'text', align: 'left', x:  90, y: 340, size: FS, value: d => (d.replacementApplies ? d.newEquipmentId : '') },
-    oldEquipmentId:     { type: 'text', align: 'left', x: 235, y: 340, size: FS, value: d => (d.replacementApplies ? d.oldEquipmentId : '') },
-    drawingReferenceNo: { type: 'text', align: 'left', x: 415, y: 340, size: FS, value: d => (d.replacementApplies ? d.drawingReferenceNo : '') },
-    manufacturer:       { type: 'text', align: 'left', x:  90, y: 365, size: FS, value: d => (d.replacementApplies ? d.manufacturer : '') },
-    model:              { type: 'text', align: 'left', x: 235, y: 365, size: FS, value: d => (d.replacementApplies ? d.model : '') },
-    serialNo:           { type: 'text', align: 'left', x: 415, y: 365, size: FS, value: d => (d.replacementApplies ? d.serialNo : '') },
-    replacementDescription: {
-      type: 'wrap', x: 50, y: 402, maxWidth: 495, size: FS, lineHeight: 12, maxLines: 5,
-      value: d => (d.replacementApplies ? d.replacementDescription : ''),
-    },
-  },
+/**
+ * Fit a value into a width: shrink to MIN_FS, then cut characters if still too long.
+ * Exported for tests.
+ */
+export function fitText(font, text, width, size = FS) {
+  let out = String(text ?? '').replace(/\s+/g, ' ').trim()
+  let s = size
+  while (s > MIN_FS && font.widthOfTextAtSize(out, s) > width) s -= 0.5
+  if (font.widthOfTextAtSize(out, s) > width) {
+    while (out && font.widthOfTextAtSize(out, s) > width) out = out.slice(0, -1)
+    console.warn(`[ZoneSub] a value was cut to fit ${Math.round(width)}pt`)
+  }
+  return { text: out, size: s }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GRIDS — Page 2 additional equipment table (up to 11 rows).
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const GRIDS = {
-  additionalItems: {
-    rowStart:  492,
-    rowHeight:  24,
-    maxRows:    11,
-    // Each column has its own x + alignment — change `align` to 'center' or
-    // 'right' to match how that column should sit on the printed form
-    // (center alignment also needs a `width`).
-    cols: {
-      installedOrRemoved: { x:  45, align: 'left' },
-      equipmentId:         { x: 130, align: 'left' },
-      serialNo:            { x: 200, align: 'left' },
-      manufacturerModel:   { x: 233, align: 'left' },
-      description:         { x: 368, align: 'left' },
-      drawingRef:          { x: 503, align: 'left' },
-    },
-  },
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GENERATOR
-// ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateEfPdf(d, photos = []) {
   const { pdfDoc, font } = await openFormTemplate(getTemplateUrl())
-  const [p1, p2]      = pdfDoc.getPages()
-  const draw1         = createPageDrawer(p1, font, DEFAULT_INK, A4_HEIGHT)
-  const draw2         = createPageDrawer(p2, font, DEFAULT_INK, A4_HEIGHT)
+  // The blank form is fillable. Its equipment dropdowns have white backgrounds and
+  // would be drawn over the printed values, so remove every form field first.
+  const form = pdfDoc.getForm()
+  for (const field of form.getFields()) form.removeField(field)
+  const [p1, p2] = pdfDoc.getPages()
+  const draw1 = createPageDrawer(p1, font, DEFAULT_INK, p1.getHeight())
+  const draw2 = createPageDrawer(p2, font, DEFAULT_INK, p2.getHeight())
+  const cal = !!d.__calibrate
+  const txt = (key, raw) => (cal ? key : (raw ?? ''))
+  const measure = (t, s) => font.widthOfTextAtSize(t, s)
 
-  await renderFields({ pdfDoc, page: p1, draw: draw1 }, FIELDS.p1, d)
+  const H = ZONE_SUB.header
+  const M = ZONE_SUB.maintenance
+  const R = ZONE_SUB.replacement
+  const T = ZONE_SUB.table
 
-  // ── Page 2: Additional Equipment table ───────────────────────────────────
-  // Blank rows are filtered out before the maxRows clip, exactly as before.
-  const rows = (d.additionalItems || []).filter(row =>
-    row.installedOrRemoved || row.equipmentId || row.serialNo ||
-    row.manufacturerModel  || row.description || row.drawingRef,
-  )
+  // Left-aligned value, starting at x0 on the baseline.
+  const line = (spec, key, raw) => {
+    const f = fitText(font, txt(key, raw), spec.x1 - spec.x0)
+    draw1.t(spec.x0, spec.base - f.size, f.text, f.size)
+  }
 
-  const { rowStart, rowHeight, maxRows, cols } = GRIDS.additionalItems
-  rows.slice(0, maxRows).forEach((row, i) => {
-    renderGridRow(draw2, cols, rowStart + i * rowHeight, row, FS)
+  // Centred value inside a box.
+  const boxed = (spec, key, raw) => {
+    const f = fitText(font, txt(key, raw), spec.x1 - spec.x0)
+    draw1.tc(spec.x0, spec.x1 - spec.x0, spec.base - f.size, f.text, f.size)
+  }
+
+  // Lines of text across printed lines.
+  const para = (spec, key, raw) => {
+    const { placed, overflow } = placeInLines(txt(key, raw), spec.lines, FS, measure)
+    if (overflow && !cal) console.warn(`[ZoneSub] ${key} is longer than ${spec.lines.length} printed lines; cut`)
+    placed.forEach(p => draw1.t(p.x0, p.base - FS, p.text, FS))
+  }
+
+  // ── Page 1: header ──────────────────────────────────────────────────────────
+  line(H.substation, 'substation', d.substation)
+  line(H.streetRoad, 'streetRoad', d.streetRoad)
+  line(H.contractor, 'contractor', d.contractor)
+  line(H.cityTown, 'cityTown', d.cityTown)
+  line(H.district, 'district', d.district)
+  line(H.dateWorkCompleted, 'dateWorkCompleted', d.dateWorkCompleted)
+  line(H.pcoWONo, 'pcoWONo', d.pcoWONo)
+  line(H.ciwrNo, 'ciwrNo', d.ciwrNo)
+  line(H.contractorJobCostCode, 'contractorJobCostCode', d.npJobNumber)
+  line(H.namePrint, 'namePrint', d.namePrint)
+  if (!cal && d.signed) {
+    await drawSignature(pdfDoc, p1, d.signed, H.signed.x0 + 2, H.signed.top,
+      H.signed.x1 - H.signed.x0 - 4, H.signed.maxH, p1.getHeight())
+  }
+
+  // ── Page 1: maintenance (only when it applies) ───────────────────────────────
+  const mOn = !!d.maintenanceApplies
+  boxed(M.equipmentId, 'maintenanceEquipmentId', mOn ? d.maintenanceEquipmentId : '')
+  boxed(M.parentEquipmentId, 'maintenanceParentEquipmentId', mOn ? d.maintenanceParentEquipmentId : '')
+  boxed(M.equipmentDescription, 'maintenanceEquipmentDescription', mOn ? d.maintenanceEquipmentDescription : '')
+  para(M.description, 'maintenanceDescription', mOn ? d.maintenanceDescription : '')
+
+  // ── Page 1: new / replacement (only when it applies) ─────────────────────────
+  const rOn = !!d.replacementApplies
+  boxed(R.newEquipmentId, 'newEquipmentId', rOn ? d.newEquipmentId : '')
+  boxed(R.oldEquipmentId, 'oldEquipmentId', rOn ? d.oldEquipmentId : '')
+  boxed(R.drawingReferenceNo, 'drawingReferenceNo', rOn ? d.drawingReferenceNo : '')
+  boxed(R.manufacturer, 'manufacturer', rOn ? d.manufacturer : '')
+  boxed(R.model, 'model', rOn ? d.model : '')
+  boxed(R.serialNo, 'serialNo', rOn ? d.serialNo : '')
+  para(R.description, 'replacementDescription', rOn ? d.replacementDescription : '')
+
+  // ── Page 2: equipment table ──────────────────────────────────────────────────
+  // Blank rows are dropped, then the rest are placed from the top of the table.
+  const rows = (d.additionalItems || [])
+    .filter(r => r && (r.installedOrRemoved || r.equipmentId || r.serialNo ||
+      r.manufacturerModel || r.description || r.drawingRef))
+    .slice(0, T.rows)
+  rows.forEach((row, i) => {
+    const base = T.top + i * T.pitch + T.baseOffset
+    for (const [key, spec] of Object.entries(T.cols)) {
+      const f = fitText(font, txt(key, row[key]), spec.x1 - spec.x0)
+      draw2.tc(spec.x0, spec.x1 - spec.x0, base - f.size, f.text, f.size)
+    }
   })
 
   if (photos && photos.length > 0) await appendPhotosToPdf(pdfDoc, photos)
 
   return new Uint8Array(await pdfDoc.save())
 }
-

@@ -30,7 +30,7 @@ import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 import { AnnouncementModal } from './shared/AnnouncementModal'
 
-const APP_VERSION = '2.42.0'
+const APP_VERSION = '2.42.1'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────

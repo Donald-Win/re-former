@@ -11,6 +11,15 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
+    {
+    version: '2.42.1',
+    changes: [
+      {
+        heading: 'Zone Substation record fixed',
+        detail: 'The equipment table now prints every row, including Installed or Removed. Text is aligned within its printed boxes and lines.',
+      },
+    ],
+  },
   {
     version: '2.42.0',
     changes: [

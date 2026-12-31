@@ -12,10 +12,13 @@
  *   onOpenDrafts fn      — opens DraftPicker in list mode (from wizard)
  *   topChildren  node    — extra fields before project (e.g. ZoneSub substation)
  *   children     node    — extra fields after date
+ *   limits       object  — optional { fieldName: lineSpec } from formLimits.js.
+ *                          A listed field becomes a hard-limited input.
  */
 import { useState } from 'react'
 import { FolderOpen, BookMarked } from 'lucide-react'
 import { WF } from './WizardInputs'
+import { LimitedWF } from './LimitedFields'
 import { GpsLocationButton } from './GpsLocationButton'
 import { ProjectPicker } from './ProjectPicker'
 import { APP_ACCENT } from './constants'
@@ -27,6 +30,7 @@ export function JobDetailsStep({
   onOpenDrafts,
   topChildren,
   children,
+  limits = {},
 }) {
   const [projectPickerOpen, setProjectPickerOpen] = useState(false)
 
@@ -44,6 +48,10 @@ export function JobDetailsStep({
 
   const hasProject = d.projectName || d.npJobNumber || d.pcoWONo || d.ciwrNo
   const projectSummary = [d.npJobNumber, d.projectName].filter(Boolean).join(' — ')
+
+  const textField = (key, label, ph) => limits[key]
+    ? <LimitedWF label={label} v={d[key]} set={set(key)} spec={limits[key]} ph={ph} accent={accent} />
+    : <WF label={label} v={d[key]} set={set(key)} ph={ph} accent={accent} />
 
   return (
     <div>
@@ -119,10 +127,10 @@ export function JobDetailsStep({
 
       <GpsLocationButton accent={accent} onLocation={loc => setD(p => ({ ...p, ...loc }))} />
 
-      <WF label="No./Street/Road" v={d.streetRoad} set={set('streetRoad')} ph="123 Example Road" accent={accent} />
+      {textField('streetRoad', 'No./Street/Road', '123 Example Road')}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 14px' }}>
-        <WF label="City / Town" v={d.cityTown} set={set('cityTown')} ph="Hamilton" accent={accent} />
-        <WF label="District"    v={d.district} set={set('district')} ph="Waikato"  accent={accent} />
+        {textField('cityTown', 'City / Town', 'Hamilton')}
+        {textField('district', 'District', 'Waikato')}
       </div>
       <WF label="Map Number" v={d.mapNumber} set={set('mapNumber')} ph="Optional" accent={accent} />
 

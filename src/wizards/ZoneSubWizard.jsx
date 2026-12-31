@@ -2,7 +2,9 @@
 import { useState } from 'react'
 import { Building2 } from 'lucide-react'
 import { WizardShell } from '../shared/WizardShell'
-import { WF, WTA, WCB, SectionHead } from '../shared/WizardInputs'
+import { WCB, SectionHead } from '../shared/WizardInputs'
+import { LimitedWF, LimitedTA } from '../shared/LimitedFields'
+import { ZONE_SUB } from '../shared/formLimits'
 import { PhotoAttachStep } from '../shared/PhotoAttachStep'
 import { sharePdf, buildPdfFilename } from '../shared/sharePdf'
 import { getBaseFormState } from '../shared/userPrefs'
@@ -16,17 +18,20 @@ import { CrashRecoveryBanner } from '../shared/CrashRecoveryBanner'
 import { APP_ACCENT, WIZARD_COLORS } from '../shared/constants'
 import { createWorkerGenerator } from '../shared/pdfWorkerClient'
 
-const FORM_KEY = '360S014EF'
-
 // ── PDF generation runs off the main thread via the shared PDF worker ────────
 const generateEfPdf = createWorkerGenerator('ZoneSubPdfGenerator', 'generateEfPdf')
 
-const ACCENT    = APP_ACCENT
-const EF_BG     = WIZARD_COLORS.bg
-const EF_MID    = WIZARD_COLORS.mid
+const FORM_KEY = '360S014EF'
+const ACCENT = APP_ACCENT
+const EF_BG = WIZARD_COLORS.bg
+const EF_MID = WIZARD_COLORS.mid
 const EF_BORDER = WIZARD_COLORS.border
 
-const MAX_ITEMS = 11
+const H = ZONE_SUB.header
+const M = ZONE_SUB.maintenance
+const R = ZONE_SUB.replacement
+const T = ZONE_SUB.table
+const MAX_ITEMS = T.rows
 
 const EF_STEPS = [
   'Job Details',
@@ -36,6 +41,7 @@ const EF_STEPS = [
   'Photos',
   'Preview & Print',
 ]
+const PREVIEW_STEP = EF_STEPS.length - 1
 
 const emptyRow = () => ({
   installedOrRemoved: '',
@@ -63,11 +69,10 @@ function AppliesToggle({ applies, label, onToggle }) {
   )
 }
 
-function ZoneSubWizard({ onClose }) {
-  const [step, setStep]     = useState(0)
-  const [d, setD]           = useState(() => getBaseFormState({
+export default function ZoneSubWizard({ onClose }) {
+  const [step, setStep] = useState(0)
+  const [d, setD] = useState(() => getBaseFormState({
     substation: '',
-    contractorJobCostCode: '',
     maintenanceApplies: false,
     maintenanceEquipmentId: '',
     maintenanceParentEquipmentId: '',
@@ -85,7 +90,7 @@ function ZoneSubWizard({ onClose }) {
   }))
   const [photos, setPhotos] = useState([])
 
-  const isPreview = step === EF_STEPS.length - 1
+  const isPreview = step === PREVIEW_STEP
 
   const { draftPickerProps, openSave, openLoad } = useDraftPicker({
     setD, setPhotos, setStep,
@@ -95,6 +100,23 @@ function ZoneSubWizard({ onClose }) {
 
   const { pdfBytes, pdfBlobUrl, triggerGenerate, clearPdf, buildPreviewContent } =
     usePdfGenerate(generateEfPdf)
+
+  // Dev autofill: fill every equipment row on the form (the shared dev fill stops at 11).
+  const devOverrides = import.meta.env.DEV ? {
+    additionalItems: Array.from({ length: MAX_ITEMS }, (_, i) => ({
+      installedOrRemoved: i % 2 === 0 ? 'Installed' : 'Removed',
+      equipmentId: `EQ-${i + 1}`,
+      serialNo: `SN-${2000 + i}`,
+      manufacturerModel: `ABB Model-${i + 1}`,
+      description: `Test item ${i + 1} for coordinate calibration.`,
+      drawingRef: `DRG-${100 + i}`,
+    })),
+  } : null
+  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY, devOverrides)
+  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
+  const crashRecovery = useCrashRecovery({
+    formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: EF_STEPS.length - 2,
+  })
 
   const setRow = (i, field, val) => setD(p => {
     const items = [...p.additionalItems]
@@ -115,8 +137,6 @@ function ZoneSubWizard({ onClose }) {
       : [emptyRow()],
   }))
 
-  const { clearDraft: clearFormDraft } = useDraft(FORM_KEY, d, step, photos)
-
   const handleShare = () => {
     sharePdf(
       pdfBytes,
@@ -127,24 +147,26 @@ function ZoneSubWizard({ onClose }) {
   }
 
   const missingFields = [
-    !d.pcoWONo    && 'PCo W/O No.',
+    !d.pcoWONo && 'PCo W/O No.',
     !d.streetRoad && 'No./Street/Road',
     !d.contractor && 'Contractor',
-    !d.namePrint  && 'Name (Print)',
+    !d.namePrint && 'Name (Print)',
     !d.maintenanceApplies && !d.replacementApplies && 'Select at least one work type',
   ].filter(Boolean)
-
-  const { set, handleDevFill } = useWizardSetup(d, setD, step, FORM_KEY)
-  const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos, maxStep: EF_STEPS.length - 2 })
 
   const renderCurrentStep = () => {
     switch (step) {
       case 0: return (
-        <JobDetailsStep key="s0" d={d} setD={setD} accent={ACCENT} onOpenDrafts={openLoad}
-          topChildren={<>
-            <WF label="Substation" v={d.substation} set={v => set('substation', v)} accent={ACCENT} />
-            <WF label="Contractor Job Cost Code" v={d.contractorJobCostCode} set={v => set('contractorJobCostCode', v)} accent={ACCENT} />
-          </>}
+        <JobDetailsStep
+          key="s0"
+          d={d}
+          setD={setD}
+          accent={ACCENT}
+          onOpenDrafts={openLoad}
+          limits={{ streetRoad: H.streetRoad, cityTown: H.cityTown, district: H.district }}
+          topChildren={
+            <LimitedWF label="Substation" v={d.substation} set={set('substation')} spec={H.substation} accent={ACCENT} />
+          }
         />
       )
 
@@ -158,11 +180,16 @@ function ZoneSubWizard({ onClose }) {
           {d.maintenanceApplies ? (
             <>
               <SectionHead label="Equipment" accent={ACCENT} />
-              <WF label="Equipment ID"                    v={d.maintenanceEquipmentId}          set={v => set('maintenanceEquipmentId', v)}          accent={ACCENT} />
-              <WF label="Equipment ID of Parent Equipment" v={d.maintenanceParentEquipmentId} set={v => set('maintenanceParentEquipmentId', v)} accent={ACCENT} />
-              <WF label="Description of Equipment"        v={d.maintenanceEquipmentDescription}  set={v => set('maintenanceEquipmentDescription', v)} accent={ACCENT} />
-              <WTA label="Description of maintenance, modification, setting change or alteration"
-                v={d.maintenanceDescription} set={v => set('maintenanceDescription', v)} rows={6} accent={ACCENT} />
+              <LimitedWF label="Equipment ID" v={d.maintenanceEquipmentId} set={set('maintenanceEquipmentId')} spec={M.equipmentId} accent={ACCENT} />
+              <LimitedWF label="Equipment ID of Parent Equipment" v={d.maintenanceParentEquipmentId} set={set('maintenanceParentEquipmentId')} spec={M.parentEquipmentId} accent={ACCENT} />
+              <LimitedWF label="Description of Equipment" v={d.maintenanceEquipmentDescription} set={set('maintenanceEquipmentDescription')} spec={M.equipmentDescription} accent={ACCENT} />
+              <LimitedTA
+                label="Description of maintenance, modification, setting change or alteration"
+                v={d.maintenanceDescription}
+                set={set('maintenanceDescription')}
+                spec={M.description}
+                accent={ACCENT}
+              />
             </>
           ) : (
             <div style={{ background: '#f4f4f8', border: '1px solid #ddd', borderRadius: 10, padding: '20px 18px', textAlign: 'center', color: '#666', fontSize: 14 }}>
@@ -184,17 +211,20 @@ function ZoneSubWizard({ onClose }) {
           {d.replacementApplies ? (
             <>
               <SectionHead label="Equipment IDs" accent={ACCENT} />
-              <WF label="New Equipment ID"              v={d.newEquipmentId}    set={v => set('newEquipmentId', v)}    accent={ACCENT} />
-              <WF label="Old Equipment ID"              v={d.oldEquipmentId}    set={v => set('oldEquipmentId', v)}    accent={ACCENT} />
-              <WF label="As-Built Drawing Reference No" v={d.drawingReferenceNo} set={v => set('drawingReferenceNo', v)} accent={ACCENT} />
+              <LimitedWF label="New Equipment ID" v={d.newEquipmentId} set={set('newEquipmentId')} spec={R.newEquipmentId} accent={ACCENT} />
+              <LimitedWF label="Old Equipment ID" v={d.oldEquipmentId} set={set('oldEquipmentId')} spec={R.oldEquipmentId} accent={ACCENT} />
+              <LimitedWF label="As-Built Drawing Reference No" v={d.drawingReferenceNo} set={set('drawingReferenceNo')} spec={R.drawingReferenceNo} accent={ACCENT} />
               <SectionHead label="Make / Model" accent={ACCENT} />
-              <WF label="Manufacturer" v={d.manufacturer} set={v => set('manufacturer', v)} accent={ACCENT} />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <WF label="Model"     v={d.model}    set={v => set('model', v)}    accent={ACCENT} />
-                <WF label="Serial No" v={d.serialNo} set={v => set('serialNo', v)} accent={ACCENT} />
-              </div>
-              <WTA label="Description of new item and/or reason for replacement"
-                v={d.replacementDescription} set={v => set('replacementDescription', v)} rows={6} accent={ACCENT} />
+              <LimitedWF label="Manufacturer" v={d.manufacturer} set={set('manufacturer')} spec={R.manufacturer} accent={ACCENT} />
+              <LimitedWF label="Model" v={d.model} set={set('model')} spec={R.model} accent={ACCENT} />
+              <LimitedWF label="Serial No" v={d.serialNo} set={set('serialNo')} spec={R.serialNo} accent={ACCENT} />
+              <LimitedTA
+                label="Description of new item and/or reason for replacement"
+                v={d.replacementDescription}
+                set={set('replacementDescription')}
+                spec={R.description}
+                accent={ACCENT}
+              />
             </>
           ) : (
             <div style={{ background: '#f4f4f8', border: '1px solid #ddd', borderRadius: 10, padding: '20px 18px', textAlign: 'center', color: '#666', fontSize: 14 }}>
@@ -210,7 +240,7 @@ function ZoneSubWizard({ onClose }) {
         <div key="s3">
           <SectionHead label="Additional Equipment Items" sub="Use this section when more than one item was installed or removed" accent={ACCENT} />
           <div style={{ background: EF_BG, border: `1px solid ${EF_BORDER}`, borderRadius: 8, padding: '10px 12px', marginBottom: 12, fontSize: 12, color: ACCENT }}>
-            Leave this section empty if all details fit on page 1.
+            Leave this section empty if all details fit on page 1. The table has {MAX_ITEMS} rows.
           </div>
           {d.additionalItems.map((row, i) => (
             <div key={i} style={{ background: '#f8f8ff', border: '1.5px solid #ddd', borderRadius: 10, padding: 11, marginBottom: 10, position: 'relative' }}>
@@ -220,12 +250,12 @@ function ZoneSubWizard({ onClose }) {
               <WCB label="Installed or Removed" options={['Installed', 'Removed']} value={row.installedOrRemoved}
                 onChange={v => setRow(i, 'installedOrRemoved', row.installedOrRemoved === v ? '' : v)} accent={ACCENT} />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <WF label="Equipment ID"       v={row.equipmentId}       set={v => setRow(i, 'equipmentId', v)}       accent={ACCENT} />
-                <WF label="Serial No"          v={row.serialNo}          set={v => setRow(i, 'serialNo', v)}          accent={ACCENT} />
-                <WF label="Manufacturer/Model" v={row.manufacturerModel} set={v => setRow(i, 'manufacturerModel', v)} accent={ACCENT} />
-                <WF label="Drawing Ref No"     v={row.drawingRef}        set={v => setRow(i, 'drawingRef', v)}        accent={ACCENT} />
+                <LimitedWF label="Equipment ID" v={row.equipmentId} set={v => setRow(i, 'equipmentId', v)} spec={T.cols.equipmentId} accent={ACCENT} />
+                <LimitedWF label="Serial No" v={row.serialNo} set={v => setRow(i, 'serialNo', v)} spec={T.cols.serialNo} accent={ACCENT} />
+                <LimitedWF label="Manufacturer/Model" v={row.manufacturerModel} set={v => setRow(i, 'manufacturerModel', v)} spec={T.cols.manufacturerModel} accent={ACCENT} />
+                <LimitedWF label="Drawing Ref No" v={row.drawingRef} set={v => setRow(i, 'drawingRef', v)} spec={T.cols.drawingRef} accent={ACCENT} />
               </div>
-              <WF label="Description of New Item" v={row.description} set={v => setRow(i, 'description', v)} accent={ACCENT} />
+              <LimitedWF label="Description of New Item" v={row.description} set={v => setRow(i, 'description', v)} spec={T.cols.description} accent={ACCENT} />
             </div>
           ))}
           {d.additionalItems.length < MAX_ITEMS && (
@@ -269,7 +299,7 @@ function ZoneSubWizard({ onClose }) {
         onNext={() => {
           const next = step + 1
           setStep(next)
-          if (next === EF_STEPS.length - 1) triggerGenerate(d, photos)
+          if (next === PREVIEW_STEP) triggerGenerate(d, photos)
         }}
         accent={ACCENT}
         bg={EF_BG}
@@ -288,6 +318,3 @@ function ZoneSubWizard({ onClose }) {
     </>
   )
 }
-
-export default ZoneSubWizard
-
