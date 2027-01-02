@@ -5,6 +5,8 @@
  * up to three named test sets (make, model, serial) for the Cable Test Report,
  * and the default view. These are loaded silently into every wizard and written
  * to the PDF without the user being asked each time.
+ *
+ * Release: 2.43.0 — 48px touch targets and theme tokens. Logic unchanged.
  */
 import { useState, useEffect, useRef } from 'react'
 import { CheckCircle2, User, Building2, PenLine, Trash2, FileText, Hash, Settings, Briefcase, List, Gauge, Plus, X } from 'lucide-react'
@@ -12,6 +14,7 @@ import { getUserPrefs, saveUserPref, getTestSets, saveTestSets, MAX_TEST_SETS } 
 import { SignaturePad } from './SignaturePad'
 import { BackupRestore } from './BackupRestore'
 import { APP_ACCENT } from './constants'
+import { color, radius, type, touch, elevation } from './theme'
 
 const blankSet = () => ({ name: '', make: '', model: '', serial: '' })
 const isBlank  = s => !s.name.trim() && !s.make.trim() && !s.model.trim() && !s.serial.trim()
@@ -88,63 +91,68 @@ export function UserSettings({ onClose }) {
   }
 
   const inp = {
-    width: '100%', padding: '11px 13px',
+    width: '100%', minHeight: touch.min, padding: '12px 14px',
     border: `2px solid ${APP_ACCENT}40`,
-    borderRadius: 10, fontSize: 15,
+    borderRadius: radius.md, fontSize: type.input,
     fontFamily: 'inherit', outline: 'none',
-    boxSizing: 'border-box', background: '#fff',
-    color: '#1a1a2e',
+    boxSizing: 'border-box', background: color.surface,
+    color: color.onSurface,
     transition: 'border-color 0.15s',
   }
 
-  const smallInp = { ...inp, padding: '9px 11px', fontSize: 14 }
+  const smallInp = { ...inp, padding: '10px 12px', fontSize: type.input }
 
   const lbl = {
     display: 'flex', alignItems: 'center', gap: 7,
-    fontSize: 12, fontWeight: 700, color: APP_ACCENT,
+    fontSize: type.label, fontWeight: 700, color: APP_ACCENT,
     textTransform: 'uppercase', letterSpacing: '0.07em',
     marginBottom: 6,
   }
 
   const subLbl = {
-    fontSize: 11, fontWeight: 700, color: '#6b7280', marginBottom: 4,
+    fontSize: type.label, fontWeight: 700, color: color.onSurfaceVariant, marginBottom: 4,
     textTransform: 'uppercase', letterSpacing: '0.05em',
   }
 
   const section = {
-    background: '#fff',
+    background: color.surface,
     border: `1px solid ${APP_ACCENT}20`,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     padding: '18px 16px',
     marginBottom: 14,
-    boxShadow: `0 2px 8px ${APP_ACCENT}10`,
+    boxShadow: elevation.level1,
   }
+
+  const focusOn  = e => { e.target.style.borderColor = APP_ACCENT }
+  const focusOff = e => { e.target.style.borderColor = `${APP_ACCENT}40` }
 
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 200,
-      background: '#f4f4f8',
+      background: color.surfaceVariant,
       fontFamily: "'Segoe UI', system-ui, sans-serif",
       display: 'flex', flexDirection: 'column',
     }}>
       {/* Header */}
       <div style={{
-        background: APP_ACCENT, color: '#fff',
-        padding: '14px 16px',
+        background: APP_ACCENT, color: color.onPrimary,
+        padding: '10px 14px 10px 16px',
         display: 'flex', alignItems: 'center', gap: 12,
+        minHeight: 64,
         flexShrink: 0,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+        boxShadow: elevation.level2,
       }}>
-        <User size={22} color="#fff" />
+        <User size={22} color={color.onPrimary} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 700, fontSize: 16 }}>My Details</div>
-          <div style={{ fontSize: 11, opacity: 0.75 }}>Pre-filled into every form automatically</div>
+          <div style={{ fontWeight: 700, fontSize: type.title }}>My Details</div>
+          <div style={{ fontSize: type.caption, opacity: 0.8 }}>Pre-filled into every form automatically</div>
         </div>
         <button onClick={onClose} style={{
+          minHeight: touch.min, minWidth: touch.min,
           background: 'rgba(255,255,255,0.15)', border: 'none',
-          borderRadius: 8, padding: '6px 14px',
-          color: '#fff', fontFamily: 'inherit',
-          fontSize: 14, fontWeight: 600, cursor: 'pointer',
+          borderRadius: radius.md, padding: '0 16px',
+          color: color.onPrimary, fontFamily: 'inherit',
+          fontSize: type.body, fontWeight: 700, cursor: 'pointer',
         }}>Done</button>
       </div>
 
@@ -154,8 +162,8 @@ export function UserSettings({ onClose }) {
         <div style={{
           background: `${APP_ACCENT}12`,
           border: `1px solid ${APP_ACCENT}30`,
-          borderRadius: 10, padding: '12px 14px',
-          marginBottom: 20, fontSize: 13,
+          borderRadius: radius.md, padding: '12px 14px',
+          marginBottom: 20, fontSize: type.caption + 1,
           color: APP_ACCENT, lineHeight: 1.5,
         }}>
           <strong>ℹ️ How this works</strong><br />
@@ -175,8 +183,8 @@ export function UserSettings({ onClose }) {
             onChange={e => setContractor(e.target.value)}
             placeholder="e.g. Downer Group"
             style={inp}
-            onFocus={e => e.target.style.borderColor = APP_ACCENT}
-            onBlur={e => e.target.style.borderColor = `${APP_ACCENT}40`}
+            onFocus={focusOn}
+            onBlur={focusOff}
           />
         </div>
 
@@ -192,8 +200,8 @@ export function UserSettings({ onClose }) {
             onChange={e => setNamePrint(e.target.value)}
             placeholder="e.g. Donald Win"
             style={inp}
-            onFocus={e => e.target.style.borderColor = APP_ACCENT}
-            onBlur={e => e.target.style.borderColor = `${APP_ACCENT}40`}
+            onFocus={focusOn}
+            onBlur={focusOff}
           />
         </div>
 
@@ -209,8 +217,8 @@ export function UserSettings({ onClose }) {
             onChange={e => setIsnId(e.target.value)}
             placeholder="e.g. ISN12345"
             style={inp}
-            onFocus={e => e.target.style.borderColor = APP_ACCENT}
-            onBlur={e => e.target.style.borderColor = `${APP_ACCENT}40`}
+            onFocus={focusOn}
+            onBlur={focusOff}
           />
         </div>
 
@@ -226,8 +234,8 @@ export function UserSettings({ onClose }) {
             onChange={e => setCertNo(e.target.value)}
             placeholder="e.g. EW123456"
             style={inp}
-            onFocus={e => e.target.style.borderColor = APP_ACCENT}
-            onBlur={e => e.target.style.borderColor = `${APP_ACCENT}40`}
+            onFocus={focusOn}
+            onBlur={focusOff}
           />
         </div>
 
@@ -239,8 +247,8 @@ export function UserSettings({ onClose }) {
           </label>
           <SignaturePad value={signed} onChange={setSigned} accent={APP_ACCENT} />
           <div style={{
-            marginTop: 8, fontSize: 12,
-            color: '#9ca3af', textAlign: 'center',
+            marginTop: 8, fontSize: type.caption + 1,
+            color: color.onSurfaceMuted, textAlign: 'center',
           }}>
             {signed ? '✓ Signature saved' : 'Draw your signature above'}
           </div>
@@ -252,7 +260,7 @@ export function UserSettings({ onClose }) {
             <Gauge size={14} />
             Test Equipment
           </label>
-          <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 12, lineHeight: 1.4 }}>
+          <div style={{ fontSize: type.caption + 1, color: color.onSurfaceMuted, marginBottom: 12, lineHeight: 1.4 }}>
             Save up to {MAX_TEST_SETS} test sets and give each a name, such as "Megger" or "Van 3 kit".
             On the Cable Test Report's Test Equipment step, pick the set you are using.
             For other gear, type the details in by hand.
@@ -260,8 +268,8 @@ export function UserSettings({ onClose }) {
 
           {testSets.length === 0 && (
             <div style={{
-              background: '#f9fafb', border: '1px dashed #d1d5db', borderRadius: 10,
-              padding: '12px', marginBottom: 12, fontSize: 12, color: '#6b7280', textAlign: 'center',
+              background: color.surfaceVariant, border: `1px dashed ${color.outline}`, borderRadius: radius.md,
+              padding: '12px', marginBottom: 12, fontSize: type.caption + 1, color: color.onSurfaceVariant, textAlign: 'center',
             }}>
               No test sets saved yet.
             </div>
@@ -269,18 +277,18 @@ export function UserSettings({ onClose }) {
 
           {testSets.map((set, i) => (
             <div key={i} style={{
-              border: `1.5px solid ${APP_ACCENT}30`, borderRadius: 12,
-              padding: '12px 12px 10px', marginBottom: 12, background: '#fafaff',
+              border: `1.5px solid ${APP_ACCENT}30`, borderRadius: radius.lg,
+              padding: '12px 12px 10px', marginBottom: 12, background: color.primarySoft,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: APP_ACCENT, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: type.label, fontWeight: 700, color: APP_ACCENT, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Test set {i + 1}
                 </span>
                 <button
                   onClick={() => removeSet(i)}
                   style={{
-                    background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444',
-                    fontSize: 13, fontWeight: 700, padding: '2px 6px', borderRadius: 6,
+                    minHeight: touch.min, padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer',
+                    color: color.error, fontSize: type.caption + 1, fontWeight: 700, borderRadius: radius.sm,
                     fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4,
                   }}
                 >
@@ -321,9 +329,9 @@ export function UserSettings({ onClose }) {
             <button
               onClick={addSet}
               style={{
-                width: '100%', padding: '11px 0', borderRadius: 10,
+                width: '100%', minHeight: touch.min, padding: '11px 0', borderRadius: radius.md,
                 border: `2px dashed ${APP_ACCENT}`, background: `${APP_ACCENT}0d`,
-                color: APP_ACCENT, fontFamily: 'inherit', fontSize: 14, fontWeight: 700,
+                color: APP_ACCENT, fontFamily: 'inherit', fontSize: type.body, fontWeight: 700,
                 cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               }}
             >
@@ -332,15 +340,15 @@ export function UserSettings({ onClose }) {
           )}
 
           {testSets.length >= MAX_TEST_SETS && (
-            <div style={{ fontSize: 11, color: '#9ca3af', textAlign: 'center' }}>
+            <div style={{ fontSize: type.caption, color: color.onSurfaceMuted, textAlign: 'center' }}>
               You have {MAX_TEST_SETS} test sets. Remove one to add another.
             </div>
           )}
 
           {testError && (
             <div role="alert" style={{
-              marginTop: 10, padding: '8px 12px', borderRadius: 8, fontSize: 12,
-              background: '#fff1f2', border: '1px solid #fecaca', color: '#dc2626',
+              marginTop: 10, padding: '10px 12px', borderRadius: radius.md, fontSize: type.caption + 1,
+              background: color.errorContainer, border: `1px solid ${color.errorBorder}`, color: color.error,
             }}>
               {testError}
             </div>
@@ -353,7 +361,7 @@ export function UserSettings({ onClose }) {
             <Settings size={14} />
             Default View on Open
           </label>
-          <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 10, lineHeight: 1.4 }}>
+          <div style={{ fontSize: type.caption + 1, color: color.onSurfaceMuted, marginBottom: 10, lineHeight: 1.4 }}>
             Choose which screen the app shows first when you open it.
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -367,14 +375,14 @@ export function UserSettings({ onClose }) {
                   key={val}
                   onClick={() => setDefaultView(val)}
                   style={{
-                    flex: 1, padding: '12px 8px', borderRadius: 10,
-                    border: `2px solid ${sel ? APP_ACCENT : '#e5e7eb'}`,
-                    background: sel ? APP_ACCENT : '#fff',
-                    color: sel ? '#fff' : '#374151',
-                    fontFamily: 'inherit', fontSize: 13,
+                    flex: 1, minHeight: 72, padding: '12px 8px', borderRadius: radius.md,
+                    border: `2px solid ${sel ? APP_ACCENT : color.outlineVariant}`,
+                    background: sel ? APP_ACCENT : color.surface,
+                    color: sel ? color.onPrimary : color.onSurface,
+                    fontFamily: 'inherit', fontSize: type.caption + 1,
                     fontWeight: sel ? 700 : 600, cursor: 'pointer',
                     display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', gap: 5,
+                    alignItems: 'center', justifyContent: 'center', gap: 5,
                   }}
                 >
                   <Icon size={18} />
@@ -392,11 +400,11 @@ export function UserSettings({ onClose }) {
         <button
           onClick={handleSave}
           style={{
-            width: '100%', padding: '15px',
-            borderRadius: 14, border: 'none',
-            background: saved ? '#16a34a' : APP_ACCENT,
-            color: '#fff',
-            fontFamily: 'inherit', fontSize: 16,
+            width: '100%', minHeight: touch.min + 4, padding: '15px',
+            borderRadius: radius.md, border: 'none',
+            background: saved ? color.success : APP_ACCENT,
+            color: color.onPrimary,
+            fontFamily: 'inherit', fontSize: type.body + 1,
             fontWeight: 700, cursor: 'pointer',
             marginBottom: 12,
             display: 'flex', alignItems: 'center',
@@ -414,11 +422,11 @@ export function UserSettings({ onClose }) {
         <button
           onClick={handleClearAll}
           style={{
-            width: '100%', padding: '12px',
-            borderRadius: 14,
-            border: '2px solid #fca5a5',
-            background: '#fff5f5', color: '#dc2626',
-            fontFamily: 'inherit', fontSize: 14,
+            width: '100%', minHeight: touch.min, padding: '12px',
+            borderRadius: radius.md,
+            border: `2px solid ${color.errorBorder}`,
+            background: color.errorContainer, color: color.error,
+            fontFamily: 'inherit', fontSize: type.body,
             fontWeight: 600, cursor: 'pointer',
             display: 'flex', alignItems: 'center',
             justifyContent: 'center', gap: 8,

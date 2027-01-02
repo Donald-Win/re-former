@@ -81,7 +81,7 @@ export function parseBackup(text) {
     throw new Error("That file isn't a valid backup (couldn't read it).")
   }
   if (!data || data.app !== BACKUP_APP) {
-    throw new Error("That file isn't a re-former backup.")
+    throw new Error("That file isn't a FormWorks backup.")
   }
   if (typeof data.version !== 'number' || data.version > BACKUP_VERSION) {
     throw new Error('That backup was made by a newer version of the app. Update the app and try again.')
@@ -141,4 +141,5 @@ export async function exportBackupFile() {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
   return { done: true, summary: summarise(backup) }
 }
+
 

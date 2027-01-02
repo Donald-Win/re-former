@@ -5,10 +5,11 @@ import { wInp, wLbl } from './WizardInputs'
 import { getUserPrefs } from './userPrefs'
 import { buildPayload, enqueue, LIMITS } from './feedbackPayload'
 import { postFeedback, flushFeedbackQueue, buildDiagnostics } from './feedbackSend'
+import { color, radius, type as typo, touch } from './theme'
 
 const TONE = {
   ok:    '#166534',
-  error: '#b91c1c',
+  error: color.error,
 }
 
 export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
@@ -61,14 +62,14 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
         type="button"
         onClick={() => pickType(id)}
         style={{
-          flex: 1, padding: '10px 8px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit',
-          border: `2px solid ${on ? accent : '#e5e7eb'}`,
-          background: on ? accent : '#fff', color: on ? '#fff' : '#374151',
-          fontWeight: 700, fontSize: 14,
+          flex: 1, minHeight: touch.min, padding: '10px 8px', borderRadius: radius.md, cursor: 'pointer', fontFamily: 'inherit',
+          border: `2px solid ${on ? accent : color.outlineVariant}`,
+          background: on ? accent : color.surface, color: on ? color.onPrimary : '#374151',
+          fontWeight: 700, fontSize: typo.body,
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         }}
       >
-        <Icon size={16} /> {label}
+        <Icon size={18} /> {label}
       </button>
     )
   }
@@ -80,18 +81,18 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 400 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401,
-        background: '#fff', borderRadius: '20px 20px 0 0',
+        background: color.surface, borderRadius: `${radius.xl}px ${radius.xl}px 0 0`,
         boxShadow: '0 -4px 32px rgba(0,0,0,0.18)', maxHeight: '85vh',
         display: 'flex', flexDirection: 'column',
         fontFamily: "'Segoe UI', system-ui, sans-serif",
       }}>
         <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px 10px', gap: 10 }}>
-          <span style={{ fontWeight: 700, fontSize: 17, color: '#111827', flex: 1 }}>Report or request</span>
-          <button onClick={onClose} style={{
-            background: '#f3f4f6', border: 'none', borderRadius: 8, padding: 6,
-            cursor: 'pointer', display: 'flex',
+          <span style={{ fontWeight: 700, fontSize: typo.title, color: color.onSurface, flex: 1 }}>Report or request</span>
+          <button onClick={onClose} aria-label="Close" style={{
+            width: touch.min, height: touch.min, border: 'none', background: color.surfaceVariant,
+            borderRadius: radius.md, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <X size={18} color="#666" />
+            <X size={20} color={color.onSurfaceVariant} />
           </button>
         </div>
 
@@ -109,7 +110,7 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
               maxLength={LIMITS.title}
               onChange={e => setTitle(e.target.value)}
               placeholder={type === 'bug' ? 'e.g. Photos not printing' : 'e.g. Add a site sketch option'}
-              style={{ ...wInp, borderColor: title ? accent : '#ddd' }}
+              style={{ ...wInp, borderColor: title ? accent : color.outline }}
             />
           </div>
 
@@ -125,13 +126,14 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
           </div>
 
           <label style={{
-            display: 'flex', alignItems: 'center', gap: 10,
-            fontSize: 14, color: '#374151', marginBottom: 16,
+            display: 'flex', alignItems: 'center', gap: 10, minHeight: touch.min,
+            fontSize: typo.body, color: '#374151', marginBottom: 16,
           }}>
             <input
               type="checkbox"
               checked={includeDiag}
               onChange={e => setIncludeDiag(e.target.checked)}
+              style={{ width: 20, height: 20 }}
             />
             Include app and device details
           </label>
@@ -140,10 +142,10 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
             onClick={submit}
             disabled={!canSend}
             style={{
-              width: '100%', padding: 14, borderRadius: 12, border: 'none', fontFamily: 'inherit',
-              fontSize: 16, fontWeight: 700, color: '#fff',
+              width: '100%', minHeight: touch.min + 4, padding: 12, borderRadius: radius.md, border: 'none', fontFamily: 'inherit',
+              fontSize: typo.body + 1, fontWeight: 700, color: color.onPrimary,
               cursor: canSend ? 'pointer' : 'default',
-              background: canSend ? accent : '#d1d5db',
+              background: canSend ? accent : color.outline,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
           >
@@ -151,7 +153,7 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
           </button>
 
           {message.text && (
-            <div style={{ marginTop: 12, fontSize: 14, color: TONE[message.tone], textAlign: 'center' }}>
+            <div style={{ marginTop: 12, fontSize: typo.body, color: TONE[message.tone], textAlign: 'center' }}>
               {message.text}
             </div>
           )}
@@ -160,4 +162,3 @@ export function FeedbackSheet({ onClose, accent = APP_ACCENT }) {
     </>
   )
 }
-

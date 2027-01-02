@@ -14,9 +14,13 @@
  *
  * Photos are read one at a time, in selection order. Decoding several
  * full-size camera images at once can exhaust memory on an iPad.
+ *
+ * Release: 2.43.0 — move and remove controls sit in a 48px toolbar under each
+ * photo instead of overlaid on the image. Logic unchanged.
  */
 import React, { useRef, useState } from 'react'
-import { Camera, X, ImageIcon } from 'lucide-react'
+import { Camera, X, ImageIcon, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { color, radius, type, touch, elevation } from './theme'
 
 const MAX_ATTACH_PX       = 1600  // longest edge cap — matches appendPhotosToPdf.js
 const ATTACH_JPEG_QUALITY = 0.8
@@ -102,25 +106,27 @@ export function PhotoAttachStep({ photos = [], onChange, accent = '#4f46e5' }) {
     })
   }
 
-  const arrowBtn = (disabled) => ({
-    background: 'rgba(0,0,0,0.65)', border: 'none', borderRadius: '50%',
-    width: 26, height: 26, padding: 0, color: '#fff', fontSize: 15, lineHeight: 1,
-    cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.3 : 1,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
+  const toolBtn = (disabled) => ({
+    width: touch.min, height: touch.min, minWidth: touch.min,
+    border: `2px solid ${disabled ? color.outlineVariant : accent}`,
+    borderRadius: radius.md, background: color.surface,
+    color: disabled ? color.outline : accent,
+    cursor: disabled ? 'default' : 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
   })
 
   return (
     <div>
-      <p style={{ margin: '0 0 14px', fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 14px', fontSize: type.body, color: color.onSurfaceVariant, lineHeight: 1.5 }}>
         Select photos to attach at the end of the PDF.
         Each photo appears on its own full page — landscape photos are automatically placed on a landscape page.
       </p>
 
       {failedCount > 0 && (
         <div role="alert" style={{
-          background: '#fef2f2', border: '1.5px solid #fca5a5', borderRadius: 10,
+          background: color.errorContainer, border: `1.5px solid ${color.errorBorder}`, borderRadius: radius.md,
           padding: '10px 14px', marginBottom: 12,
-          fontSize: 13, color: '#b91c1c', fontWeight: 600, lineHeight: 1.4,
+          fontSize: type.body, color: color.error, fontWeight: 600, lineHeight: 1.4,
         }}>
           {failedCount} photo{failedCount !== 1 ? 's' : ''} could not be read and {failedCount !== 1 ? 'were' : 'was'} not added.
           Try again, or pick a JPEG or PNG photo.
@@ -139,14 +145,13 @@ export function PhotoAttachStep({ photos = [], onChange, accent = '#4f46e5' }) {
       <button
         onClick={() => inputRef.current?.click()}
         style={{
-          width: '100%',
-          padding: '14px 0',
-          borderRadius: 10,
+          width: '100%', minHeight: touch.min + 8,
+          borderRadius: radius.md,
           border: `2px dashed ${accent}`,
           background: accent + '18',
           color: accent,
           fontFamily: 'inherit',
-          fontSize: 14,
+          fontSize: type.body,
           fontWeight: 700,
           cursor: 'pointer',
           marginBottom: 16,
@@ -156,74 +161,63 @@ export function PhotoAttachStep({ photos = [], onChange, accent = '#4f46e5' }) {
           gap: 8,
         }}
       >
-        <Camera size={18} />
+        <Camera size={20} />
         {photos.length === 0 ? 'Add Photos' : 'Add More Photos'}
       </button>
 
       {photos.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: '#d1d5db' }}>
+        <div style={{ textAlign: 'center', padding: '40px 0', color: color.outline }}>
           <ImageIcon size={44} style={{ margin: '0 auto 10px', display: 'block', opacity: 0.5 }} />
-          <div style={{ fontSize: 13 }}>No photos attached — tap above to add photos from your camera roll or take a new photo.</div>
+          <div style={{ fontSize: type.body, color: color.onSurfaceMuted }}>No photos attached — tap above to add photos from your camera roll or take a new photo.</div>
         </div>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {photos.map((photo, idx) => (
               <div
                 key={idx}
                 style={{
-                  position: 'relative',
-                  borderRadius: 8,
+                  borderRadius: radius.md,
                   overflow: 'hidden',
-                  background: '#f3f4f6',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+                  background: color.surfaceVariant,
+                  boxShadow: elevation.level1,
+                  border: `1px solid ${color.outlineVariant}`,
                 }}
               >
-                <img
-                  src={photo.dataUrl}
-                  alt={photo.name || `Photo ${idx + 1}`}
-                  style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block' }}
-                />
-                <button
-                  onClick={() => removePhoto(idx)}
-                  style={{
-                    position: 'absolute', top: 5, right: 5,
-                    background: 'rgba(0,0,0,0.65)', border: 'none', borderRadius: '50%',
-                    width: 26, height: 26, cursor: 'pointer', padding: 0,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
-                  }}
-                >
-                  <X size={14} />
-                </button>
-                <div style={{
-                  position: 'absolute', top: 5, left: 5,
-                  display: 'flex', alignItems: 'center', gap: 4,
-                }}>
-                  <button onClick={() => movePhoto(idx, -1)} disabled={idx === 0}
-                    aria-label="Move earlier" style={arrowBtn(idx === 0)}>‹</button>
+                <div style={{ position: 'relative' }}>
+                  <img
+                    src={photo.dataUrl}
+                    alt={photo.name || `Photo ${idx + 1}`}
+                    style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block' }}
+                  />
                   <span style={{
-                    background: accent, color: '#fff', borderRadius: 10,
-                    fontSize: 11, fontWeight: 700, padding: '3px 8px', minWidth: 18, textAlign: 'center',
+                    position: 'absolute', top: 6, left: 6,
+                    background: accent, color: color.onPrimary, borderRadius: radius.pill,
+                    fontSize: type.caption, fontWeight: 700, padding: '3px 9px',
                   }}>{idx + 1}</span>
-                  <button onClick={() => movePhoto(idx, 1)} disabled={idx === photos.length - 1}
-                    aria-label="Move later" style={arrowBtn(idx === photos.length - 1)}>›</button>
                 </div>
-                <div style={{
-                  position: 'absolute', bottom: 0, left: 0, right: 0,
-                  background: 'linear-gradient(transparent, rgba(0,0,0,0.6))',
-                  color: '#fff', fontSize: 10, padding: '8px 6px 4px',
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                }}>
-                  📷 {photo.name || `Photo ${idx + 1}`}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: 6, background: color.surface }}>
+                  <button onClick={() => movePhoto(idx, -1)} disabled={idx === 0}
+                    aria-label="Move earlier" style={toolBtn(idx === 0)}>
+                    <ChevronLeft size={22} />
+                  </button>
+                  <button onClick={() => removePhoto(idx)}
+                    aria-label="Remove photo" style={{ ...toolBtn(false), borderColor: color.error, color: color.error }}>
+                    <Trash2 size={18} />
+                  </button>
+                  <button onClick={() => movePhoto(idx, 1)} disabled={idx === photos.length - 1}
+                    aria-label="Move later" style={toolBtn(idx === photos.length - 1)}>
+                    <ChevronRight size={22} />
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
           <div style={{
-            marginTop: 14, padding: '10px 14px',
-            background: accent + '12', border: `1px solid ${accent}40`, borderRadius: 8,
-            fontSize: 13, color: accent, fontWeight: 600, textAlign: 'center',
+            marginTop: 14, padding: '12px 14px',
+            background: accent + '12', border: `1px solid ${accent}40`, borderRadius: radius.md,
+            fontSize: type.body, color: accent, fontWeight: 600, textAlign: 'center',
           }}>
             {photos.length} photo{photos.length !== 1 ? 's' : ''} will be appended to the PDF, in the order shown
           </div>

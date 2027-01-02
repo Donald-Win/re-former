@@ -11,7 +11,37 @@
 // To deploy silently: don't touch this file.
 
 export const CHANGELOGS = [
-    {
+  {
+    version: '2.44.0',
+    changes: [
+      {
+        heading: 'Now called FormWorks',
+        detail: 'The app has been renamed FormWorks. Your saved drafts and details are unchanged.',
+      },
+      {
+        heading: 'Footer and About',
+        detail: 'The version number is now in a footer, with an About screen.',
+      },
+      {
+        heading: 'Work types open like forms',
+        detail: 'By Work Type now shows each work type as an expandable card, with its forms inside. It matches Browse All Forms.',
+      },
+    ],
+  },
+  {
+    version: '2.43.0',
+    changes: [
+      {
+        heading: 'Refreshed look',
+        detail: 'Cleaner screens across the app, with larger buttons and text fields that are easier to tap on iPads and Android phones. Form types keep their own colours.',
+      },
+      {
+        heading: 'Clearer home screen and wizards',
+        detail: 'A new home screen layout, with side-by-side lists on iPad in landscape. Wizards show a progress bar and a Steps list, so you can jump back to any step you have reached.',
+      },
+    ],
+  },
+  {
     version: '2.42.1',
     changes: [
       {
@@ -38,7 +68,7 @@ export const CHANGELOGS = [
       },
     ],
   },
-    {
+  {
     version: '2.40.2',
     changes: [
       {
@@ -56,7 +86,7 @@ export const CHANGELOGS = [
       },
     ],
   },
-      {
+  {
     version: '2.40.0',
     changes: [
       {
@@ -629,7 +659,5 @@ export const CHANGELOGS = [
     ],
   },
 ]
-
-
 
 

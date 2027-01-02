@@ -14,6 +14,8 @@
  *   children     node    — extra fields after date
  *   limits       object  — optional { fieldName: lineSpec } from formLimits.js.
  *                          A listed field becomes a hard-limited input.
+ *
+ * Release: 2.43.0 — 48px touch targets and theme tokens. Logic unchanged.
  */
 import { useState } from 'react'
 import { FolderOpen, BookMarked } from 'lucide-react'
@@ -22,6 +24,7 @@ import { LimitedWF } from './LimitedFields'
 import { GpsLocationButton } from './GpsLocationButton'
 import { ProjectPicker } from './ProjectPicker'
 import { APP_ACCENT } from './constants'
+import { color, radius, type, touch } from './theme'
 
 export function JobDetailsStep({
   d,
@@ -63,25 +66,25 @@ export function JobDetailsStep({
           <div style={{
             background: accent + '12',
             border: `2px solid ${accent}40`,
-            borderRadius: 12, padding: '12px 14px', marginBottom: 8,
+            borderRadius: radius.md, padding: '12px 14px', marginBottom: 8,
           }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+            <div style={{ fontSize: type.label, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
               Project loaded
             </div>
-            <div style={{ fontWeight: 700, fontSize: 15, color: '#111827' }}>
+            <div style={{ fontWeight: 700, fontSize: type.body + 1, color: color.onSurface }}>
               {projectSummary || 'Unnamed project'}
             </div>
             {(d.pcoWONo || d.ciwrNo) && (
-              <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+              <div style={{ fontSize: type.caption + 1, color: color.onSurfaceVariant, marginTop: 2 }}>
                 {[d.pcoWONo && `W/O ${d.pcoWONo}`, d.ciwrNo && `CIWR ${d.ciwrNo}`].filter(Boolean).join(' · ')}
               </div>
             )}
           </div>
         ) : (
           <div style={{
-            background: '#fef3c7', border: '1.5px dashed #f59e0b',
-            borderRadius: 12, padding: '10px 14px', marginBottom: 8,
-            fontSize: 13, color: '#92400e',
+            background: color.warningContainer, border: `1.5px dashed ${color.warningBorder}`,
+            borderRadius: radius.md, padding: '10px 14px', marginBottom: 8,
+            fontSize: type.caption + 1, color: color.warning,
           }}>
             ⚠️ No project loaded
           </div>
@@ -92,38 +95,38 @@ export function JobDetailsStep({
           <button
             onClick={() => setProjectPickerOpen(true)}
             style={{
-              padding: '11px 0', borderRadius: 10,
+              minHeight: touch.min + 4, padding: '10px 0', borderRadius: radius.md,
               border: `2px solid ${accent}`,
               background: accent + '10', color: accent,
-              fontWeight: 700, fontSize: 13,
+              fontWeight: 700, fontSize: type.body,
               cursor: 'pointer', fontFamily: 'inherit',
               display: 'flex', alignItems: 'center',
               justifyContent: 'center', gap: 6,
             }}
           >
-            <FolderOpen size={16} />
+            <FolderOpen size={18} />
             {hasProject ? 'Change' : 'Project'}
           </button>
 
           <button
             onClick={onOpenDrafts}
             style={{
-              padding: '11px 0', borderRadius: 10,
-              border: '2px solid #6b7280',
-              background: '#f9fafb', color: '#374151',
-              fontWeight: 700, fontSize: 13,
+              minHeight: touch.min + 4, padding: '10px 0', borderRadius: radius.md,
+              border: `2px solid ${color.onSurfaceVariant}`,
+              background: color.surfaceVariant, color: color.onSurface,
+              fontWeight: 700, fontSize: type.body,
               cursor: 'pointer', fontFamily: 'inherit',
               display: 'flex', alignItems: 'center',
               justifyContent: 'center', gap: 6,
             }}
           >
-            <BookMarked size={16} />
+            <BookMarked size={18} />
             Load Draft
           </button>
         </div>
       </div>
 
-      <div style={{ height: 1, background: '#eee', margin: '4px 0 14px' }} />
+      <div style={{ height: 1, background: color.outlineVariant, margin: '4px 0 14px' }} />
 
       <GpsLocationButton accent={accent} onLocation={loc => setD(p => ({ ...p, ...loc }))} />
 

@@ -1,7 +1,7 @@
 {
   "id": ".",
-  "name": "re-former — Powerco AS-Built Forms",
-  "short_name": "re-former",
+  "name": "FormWorks — Powerco AS-Built Forms",
+  "short_name": "FormWorks",
   "description": "Powerco field technician form finder and wizard",
   "start_url": ".",
   "scope": ".",
@@ -36,3 +36,4 @@
     }
   ]
 }
+

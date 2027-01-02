@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Search, FileText, CheckCircle2, Circle, ExternalLink,
+import { FileText, CheckCircle2, Circle, ExternalLink,
   ChevronDown, ChevronUp, List, Briefcase, X, Share2, PenLine, Settings, MessageSquare } from 'lucide-react'
 
 import PoleRecordWizard from './wizards/PoleWizard'
@@ -29,8 +29,14 @@ import { CopyDiagnosticsButton } from './shared/CopyDiagnosticsButton'
 import { FeedbackSheet } from './shared/FeedbackSheet'
 import { flushFeedbackQueue } from './shared/feedbackSend'
 import { AnnouncementModal } from './shared/AnnouncementModal'
+import { color, radius, type, touch, elevation } from './shared/theme'
+import { TopAppBar, IconButton } from './shared/home/TopAppBar'
+import { SegmentedControl } from './shared/home/SegmentedControl'
+import { SearchField } from './shared/home/SearchField'
+import { FormCard, CATEGORY } from './shared/home/FormCard'
+import { CategoryCard } from './shared/home/CategoryCard'
 
-const APP_VERSION = '2.42.1'
+const APP_VERSION = '2.44.0'
 setAppVersion(APP_VERSION)
 
 // ── Wizard config (module-level — never recreated) ────────────────────────────
@@ -67,21 +73,21 @@ const WIZARD_CONFIG = {
     label:     '360S014EA – As-built LV Connection Record',
     pdfName:   'As-built LV Connection Record',
     fileName:  '360S014EA.pdf',
-    accent:    '#0d9488',
+    accent:    '#4f46e5',
     Component: LvConnectionWizard,
   },
   '360S014EB': {
     label:     '360S014EB – As-built Electrical Distribution Record',
     pdfName:   'As-built Electrical Distribution Record',
     fileName:  '360S014EB.pdf',
-    accent:    '#ea580c',
+    accent:    '#4f46e5',
     Component: ElecDistributionWizard,
   },
   '360S014ED': {
     label:     '360S014ED – As-built LV Box Record',
     pdfName:   'As-built LV Box Record',
     fileName:  '360S014ED.pdf',
-    accent:    '#16a34a',
+    accent:    '#4f46e5',
     Component: LvBoxWizard,
   },
   '220F028A': {
@@ -209,6 +215,24 @@ const headingOf = id => FORMS[id]?.heading || FORMS[id]?.name || id
 // The four blank Line Fault Indicator forms are downloads only, offered from the
 // wizard's choice sheet, not listed as forms in their own right.
 const LFI_BLANK_IDS = ['360S014ER', '360S014ES', '360S014ET', '360S014EU']
+
+// Subtitle for a card. The LFI card covers four blank forms, so it lists all four IDs.
+const subtitleOf = id => (id === 'LFI' ? LFI_BLANK_IDS.join(' / ') : id)
+
+// Forms and certificates for one work type. Used by each expandable work card.
+const formsForWork = work => (workTypeMapping[work]?.forms || []).map(formId => ({
+  id:      formId,
+  name:    formDefinitions[formId]?.name || 'Unknown Form',
+  url:     formDefinitions[formId]?.fileName ? `forms/${formDefinitions[formId].fileName}` : null,
+  hasLink: !!formDefinitions[formId]?.fileName || !!formDefinitions[formId]?.wizard,
+}))
+
+const certsForWork = work => (workTypeMapping[work]?.commissioningCerts || []).map(certId => ({
+  id:      certId,
+  name:    commissioningCerts[certId]?.name || 'Unknown Certificate',
+  url:     commissioningCerts[certId]?.fileName ? `forms/${commissioningCerts[certId].fileName}` : null,
+  hasLink: !!commissioningCerts[certId]?.fileName,
+}))
 
 const workTypeMapping = {
   'LV Service Connection - OH and UG': {
@@ -353,31 +377,6 @@ function WizardChoiceModal({ formId, onFillOut, onViewPdf, onClose }) {
   )
 }
 
-// ── CollapsibleCard ────────────────────────────────────────────────────────────
-// Reusable accordion card used for each category on the "Browse All Forms" page.
-function CollapsibleCard({ icon, title, count, expanded, onToggle, children }) {
-  return (
-    <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center justify-between gap-2 text-left"
-      >
-        <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-          {icon}{title}{count !== undefined && ` (${count})`}
-        </h2>
-        {expanded
-          ? <ChevronUp className="text-gray-400 flex-shrink-0" size={22} />
-          : <ChevronDown className="text-gray-400 flex-shrink-0" size={22} />}
-      </button>
-      {expanded && (
-        <div className="mt-4 animate-fadeIn">
-          {children}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // ── BlankFormPicker — choose one of the four blank Line Fault Indicator forms ──
 function BlankFormPicker({ forms, onPick, onClose }) {
   return (
@@ -410,9 +409,8 @@ function BlankFormPicker({ forms, onPick, onClose }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 const AsBuiltFormSelector = () => {
-  const [selectedWork, setSelectedWork]     = useState('')
+  const [expandedWork, setExpandedWork] = useState('')
   const [searchTerm, setSearchTerm]         = useState('')
-  const [showCommissioning, setShowCommissioning] = useState(false)
   const [viewMode, setViewMode]             = useState(() => {
     const v = getUserPrefs().defaultView
     return v === 'allForms' ? 'allForms' : 'workType'
@@ -491,6 +489,7 @@ const AsBuiltFormSelector = () => {
   const [changelogQueue, setChangelogQueue] = useState([])
   const [changelogIdx, setChangelogIdx]     = useState(0)
   const [showFullChangelog, setShowFullChangelog] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [updateReady, setUpdateReady]       = useState(false)
 
   const fetchRequestIdRef = useRef(0)
@@ -725,27 +724,6 @@ const AsBuiltFormSelector = () => {
     [searchTerm],
   )
 
-  const requiredForms = useMemo(() => {
-    if (!selectedWork || !workTypeMapping[selectedWork]) return []
-    return workTypeMapping[selectedWork].forms.map(formId => ({
-      id:           formId,
-      name:         formDefinitions[formId]?.name || 'Unknown Form',
-      url:          formDefinitions[formId]?.fileName ? `forms/${formDefinitions[formId].fileName}` : null,
-      hasLink:      !!formDefinitions[formId]?.fileName || !!formDefinitions[formId]?.wizard,
-      wizard:       !!formDefinitions[formId]?.wizard,
-    }))
-  }, [selectedWork])
-
-  const requiredCerts = useMemo(() => {
-    if (!selectedWork || !workTypeMapping[selectedWork]) return []
-    return workTypeMapping[selectedWork].commissioningCerts.map(certId => ({
-      id:      certId,
-      name:    commissioningCerts[certId]?.name || 'Unknown Certificate',
-      url:     commissioningCerts[certId]?.fileName ? `forms/${commissioningCerts[certId].fileName}` : null,
-      hasLink: !!commissioningCerts[certId]?.fileName,
-    }))
-  }, [selectedWork])
-
   const allAsBuiltForms = useMemo(() =>
     Object.entries(formDefinitions)
       .filter(([id]) => id !== 'MFG_CERT' && !LFI_BLANK_IDS.includes(id))
@@ -801,231 +779,155 @@ const AsBuiltFormSelector = () => {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
-      <div className="max-w-6xl mx-auto p-4 md:p-6 pb-16">
+    <div style={{ minHeight: '100vh', background: color.surfaceVariant, display: 'flex', flexDirection: 'column' }}>
+      <div className="max-w-6xl mx-auto p-4 md:p-6 pb-4" style={{
+        boxSizing: 'border-box', width: '100%', flex: 1, display: 'flex', flexDirection: 'column',
+      }}>
 
-        {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <FileText className="text-indigo-600" size={32} />
-            <div style={{ flex: 1 }}>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Don's Field Forms</h1>
-              <p className="text-sm text-gray-600 mt-1">Select forms by work type or browse all available forms</p>
-            </div>
-            <button
-              onClick={() => setShowFeedback(true)}
-              title="Report a bug or request a feature"
-              style={{
-                background: '#eef2ff', border: '2px solid #c7d2fe', borderRadius: 10,
-                padding: '8px 10px', cursor: 'pointer', display: 'flex',
-                alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              }}
-            >
-              <MessageSquare size={22} color="#4f46e5" />
-            </button>
-            <button
-              onClick={() => setShowSettings(true)}
-              title="My Details"
-              style={{
-                background: settingsReady ? '#eef2ff' : '#fef3c7',
-                border: `2px solid ${settingsReady ? '#c7d2fe' : '#f59e0b'}`,
-                borderRadius: 10, padding: '8px 10px', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0, position: 'relative',
-              }}
-            >
-              <Settings size={22} color={settingsReady ? '#4f46e5' : '#d97706'} />
-              {!settingsReady && (
+        {/* Top app bar */}
+        <div style={{ marginBottom: 16 }}>
+          <TopAppBar
+            icon={<FileText color={color.primary} size={40} style={{ flexShrink: 0 }} />}
+            title={
+              <div style={{
+                display: 'flex', flexDirection: 'column', gap: 2,
+                alignSelf: 'stretch', justifyContent: 'center',
+                padding: '6px 12px 6px 2px', borderRadius: radius.md,
+              }}>
+                <span style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  Form<span style={{ color: color.primary }}>Works</span>
+                </span>
                 <span style={{
-                  position: 'absolute', top: -4, right: -4,
-                  width: 10, height: 10, borderRadius: '50%',
-                  background: '#ef4444', border: '2px solid #fff',
-                }} />
-              )}
-            </button>
-          </div>
-          <div className="flex gap-2 mt-4">
-            <button
-              onClick={() => setViewMode('workType')}
-              className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 ${
-                viewMode === 'workType' ? 'bg-indigo-600 text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <Briefcase size={20} />By Work Type
-            </button>
-            <button
-              onClick={() => setViewMode('allForms')}
-              className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 ${
-                viewMode === 'allForms' ? 'bg-indigo-600 text-white shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <List size={20} />Browse All Forms
-            </button>
+                  fontSize: type.caption, fontWeight: 500, lineHeight: 1.3,
+                  color: color.onSurfaceVariant, letterSpacing: 0,
+                }}>
+                  Guided field forms &amp; as-builts
+                </span>
+              </div>
+            }
+            titleSize={28}
+            actions={[
+              <IconButton key="feedback" label="Report a bug or request a feature" caption="Feedback" onClick={() => setShowFeedback(true)}>
+                <MessageSquare size={22} />
+              </IconButton>,
+              <IconButton
+                key="settings"
+                label="My Details"
+                caption="Settings"
+                onClick={() => setShowSettings(true)}
+                tone={settingsReady ? 'default' : 'warning'}
+                badge={!settingsReady}
+              >
+                <Settings size={22} />
+              </IconButton>,
+            ]}
+          />
+          <div style={{ marginTop: 12 }}>
+            <SegmentedControl
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'workType',  label: 'By Work Type',     icon: <Briefcase size={20} /> },
+                { value: 'allForms',  label: 'Browse All Forms', icon: <List size={20} /> },
+              ]}
+            />
           </div>
         </div>
 
         {/* Work Type View */}
         {viewMode === 'workType' && (
           <>
-            <div className="mb-6">
-              <div className="relative">
-                <Search className="absolute left-3 top-3.5 text-gray-400" size={20} />
-                <input type="text" placeholder="Search work types..." value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none bg-white shadow-sm" />
-              </div>
+            <div style={{ marginBottom: 16 }}>
+              <SearchField
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="Search work types..."
+              />
             </div>
 
-            <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">Type of Work</h2>
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {filteredWorkTypes.map(work => (
-                  <button key={work} onClick={() => setSelectedWork(work)}
-                    className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                      selectedWork === work ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-indigo-300 bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      {selectedWork === work
-                        ? <CheckCircle2 className="text-indigo-600 flex-shrink-0" size={20} />
-                        : <Circle className="text-gray-400 flex-shrink-0" size={20} />}
-                      <span className="font-medium text-gray-800">{work}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {selectedWork && (
-              <div className="bg-white rounded-xl shadow-lg p-6 animate-fadeIn">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">Required Forms ({requiredForms.length})</h2>
-                {workTypeMapping[selectedWork].notes && (
-                  <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-4 rounded">
-                    <p className="text-sm text-amber-800"><strong>Note:</strong> {workTypeMapping[selectedWork].notes}</p>
-                  </div>
-                )}
-                <div className="space-y-3">
-                  {requiredForms.map((form, index) => (
-                    <div key={form.id}
-                      onClick={() => form.hasLink && handleFormClick(form.url, form.name, form.id)}
-                      className={`p-4 border-2 rounded-lg ${
-                        form.hasLink
-                          ? 'border-indigo-200 bg-indigo-50 cursor-pointer hover:bg-indigo-100 hover:border-indigo-300 active:bg-indigo-200 transition-all'
-                          : 'border-gray-200 bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="flex-shrink-0 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-semibold text-indigo-900">{headingOf(form.id)}</p>
-                          </div>
-                          <p className="text-sm text-gray-700 mt-1">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
-                          {!form.hasLink && form.id === 'MFG_CERT' && (
-                            <p className="text-xs text-gray-500 mt-1 italic">Contact manufacturer for specific certificates</p>
-                          )}
-                        </div>
-                        {form.hasLink && <ExternalLink className="flex-shrink-0 text-indigo-600" size={20} />}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="text-xs text-blue-800">
-                    <strong>Reminder:</strong> Depending on the work undertaken, one or multiple as-built forms may be required. Pre-commissioning and commissioning test forms should be uploaded separately from the workpack.
-                  </p>
-                </div>
-                {requiredCerts.length > 0 && (
-                  <div className="mt-6">
-                    <button onClick={() => setShowCommissioning(!showCommissioning)}
-                      className="w-full flex items-center justify-between p-4 bg-green-50 border-2 border-green-300 rounded-lg hover:bg-green-100 transition-all">
-                      <div className="flex items-center gap-2">
-                        <FileText className="text-green-700" size={20} />
-                        <span className="font-semibold text-green-900">Commissioning & Test Certificates ({requiredCerts.length})</span>
-                      </div>
-                      {showCommissioning ? <ChevronUp className="text-green-700" size={20} /> : <ChevronDown className="text-green-700" size={20} />}
-                    </button>
-                    {showCommissioning && (
-                      <div className="mt-3 space-y-3 animate-fadeIn">
-                        {requiredCerts.map((cert, index) => (
-                          <div key={cert.id}
-                            onClick={() => cert.hasLink && handleFormClick(cert.url, cert.name, cert.id)}
-                            className={`p-4 border-2 rounded-lg ${
-                              cert.hasLink
-                                ? 'border-green-200 bg-green-50 cursor-pointer hover:bg-green-100 hover:border-green-300 active:bg-green-200 transition-all'
-                                : 'border-gray-200 bg-gray-50'
-                            }`}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div className="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <p className="font-semibold text-green-900">{headingOf(cert.id)}</p>
-                                </div>
-                                <p className="text-sm text-gray-700 mt-1">{cert.id + ' · ' + cert.name}</p>
-                              </div>
-                              {cert.hasLink && <ExternalLink className="flex-shrink-0 text-green-600" size={20} />}
-                            </div>
-                          </div>
-                        ))}
-                        <div className="p-3 bg-green-50 rounded-lg border border-green-200">
-                          <p className="text-xs text-green-800">
-                            <strong>Note:</strong> These commissioning and test certificates verify that installed equipment is safe and ready for service. Complete and submit these separately from as-built documentation forms.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+            {filteredWorkTypes.length === 0 && (
+              <div style={{ color: color.onSurfaceVariant, fontSize: type.body, textAlign: 'center', padding: '32px 0' }}>
+                No work types match your search.
               </div>
             )}
 
-            {!selectedWork && (
-              <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-                <FileText className="mx-auto text-gray-400 mb-4" size={48} />
-                <p className="text-gray-600">Select a type of work above to see the required forms</p>
-              </div>
-            )}
+            {filteredWorkTypes.map(work => {
+              const mapping = workTypeMapping[work]
+              const forms = formsForWork(work)
+              const certs = certsForWork(work)
+              return (
+                <CategoryCard
+                  key={work}
+                  title={work}
+                  expanded={expandedWork === work}
+                  onToggle={() => setExpandedWork(w => (w === work ? '' : work))}
+                >
+                  {mapping.notes && (
+                    <p style={{ fontSize: 12, color: color.onSurfaceVariant, margin: '0 2px 10px' }}>
+                      {mapping.notes}
+                    </p>
+                  )}
+
+                  <div className="grid md:grid-cols-2 gap-2">
+                    {forms.map(form => (
+                      <FormCard
+                        tinted
+                        key={form.id}
+                        title={headingOf(form.id)}
+                        subtitle={subtitleOf(form.id)}
+                        note={!form.hasLink && form.id === 'MFG_CERT' ? 'Contact manufacturer for specific certificates' : undefined}
+                        onClick={form.hasLink ? () => handleFormClick(form.url, form.name, form.id) : undefined}
+                      />
+                    ))}
+                    {certs.map(cert => (
+                      <FormCard
+                        tinted
+                        key={cert.id}
+                        category="commissioning"
+                        title={headingOf(cert.id)}
+                        subtitle={cert.id}
+                        onClick={cert.hasLink ? () => handleFormClick(cert.url, cert.name, cert.id) : undefined}
+                      />
+                    ))}
+                  </div>
+                </CategoryCard>
+              )
+            })}
           </>
         )}
 
         {/* Browse All Forms View */}
         {viewMode === 'allForms' && (
           <>
-            <div className="mb-6">
-              <div className="relative">
-                <Search className="absolute left-3 top-3.5 text-gray-400" size={20} />
-                <input type="text" placeholder="Search forms by name or ID..." value={formSearchTerm}
-                  onChange={e => setFormSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:outline-none bg-white shadow-sm" />
-              </div>
+            <div style={{ marginBottom: 16 }}>
+              <SearchField
+                value={formSearchTerm}
+                onChange={setFormSearchTerm}
+                placeholder="Search forms by name or ID..."
+              />
             </div>
 
             {showTailgate && (
-              <CollapsibleCard
-                icon={<FileText className="text-orange-600" size={24} />}
+              <CategoryCard
+                category="prework"
+                icon={<FileText size={22} />}
                 title="Pre-Work Risk Assessment"
+                count={1}
                 expanded={expandedSections.tailgate}
                 onToggle={() => toggleSection('tailgate')}
               >
-                <div onClick={() => handleFormClick(`forms/${tailgateForm.fileName}`, tailgateForm.name)}
-                  className="p-4 border-2 border-orange-200 bg-orange-50 rounded-lg cursor-pointer hover:bg-orange-100 hover:border-orange-300 active:bg-orange-200 transition-all">
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <p className="font-bold text-orange-900">{headingOf(tailgateForm.id)}</p>
-                      </div>
-                      <p className="text-sm text-gray-700">{tailgateForm.name}</p>
-                    </div>
-                    <ExternalLink className="flex-shrink-0 text-orange-600" size={18} />
-                  </div>
-                </div>
-              </CollapsibleCard>
+                <FormCard
+                  category="prework"
+                  title={headingOf(tailgateForm.id)}
+                  onClick={() => handleFormClick(`forms/${tailgateForm.fileName}`, tailgateForm.name)}
+                />
+              </CategoryCard>
             )}
 
             {filteredTestSheets.length > 0 && (
-              <CollapsibleCard
-                icon={<FileText className="text-purple-600" size={24} />}
+              <CategoryCard
+                icon={<FileText color={color.primary} size={22} />}
+                category="testSheet"
                 title="Test & Verification Sheets"
                 count={filteredTestSheets.length}
                 expanded={expandedSections.testSheets}
@@ -1033,25 +935,20 @@ const AsBuiltFormSelector = () => {
               >
                 <div className="grid md:grid-cols-2 gap-3">
                   {filteredTestSheets.map(([id, sheet]) => (
-                    <div key={id} onClick={() => handleFormClick(`forms/${sheet.fileName}`, sheet.name)}
-                      className="p-4 border-2 border-purple-200 bg-purple-50 rounded-lg cursor-pointer hover:bg-purple-100 hover:border-purple-300 active:bg-purple-200 transition-all">
-                      <div className="flex items-start gap-3">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <p className="font-bold text-purple-900">{headingOf(id)}</p>
-                          </div>
-                          <p className="text-sm text-gray-700">{id + ' · ' + sheet.name}</p>
-                        </div>
-                        <ExternalLink className="flex-shrink-0 text-purple-600" size={18} />
-                      </div>
-                    </div>
+                    <FormCard
+                      key={id}
+                      category="testSheet"
+                      title={headingOf(id)}
+                      subtitle={id}
+                      onClick={() => handleFormClick(`forms/${sheet.fileName}`, sheet.name)}
+                    />
                   ))}
                 </div>
-              </CollapsibleCard>
+              </CategoryCard>
             )}
 
-            <CollapsibleCard
-              icon={<FileText className="text-indigo-600" size={24} />}
+            <CategoryCard
+              icon={<FileText color={color.primary} size={22} />}
               title="As-Built Forms"
               count={allAsBuiltForms.length}
               expanded={expandedSections.asBuilt}
@@ -1059,24 +956,19 @@ const AsBuiltFormSelector = () => {
             >
               <div className="grid md:grid-cols-2 gap-3">
                 {allAsBuiltForms.map(form => (
-                  <div key={form.id} onClick={() => form.hasLink && handleFormClick(form.url, form.name, form.id)}
-                    className="p-4 border-2 border-indigo-200 bg-indigo-50 rounded-lg cursor-pointer hover:bg-indigo-100 hover:border-indigo-300 active:bg-indigo-200 transition-all">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <p className="font-bold text-indigo-900">{headingOf(form.id)}</p>
-                        </div>
-                        <p className="text-sm text-gray-700">{form.wizard ? form.name : form.id + ' · ' + form.name}</p>
-                      </div>
-                      <ExternalLink className="flex-shrink-0 text-indigo-600" size={18} />
-                    </div>
-                  </div>
+                  <FormCard
+                    key={form.id}
+                    title={headingOf(form.id)}
+                    subtitle={subtitleOf(form.id)}
+                    onClick={form.hasLink ? () => handleFormClick(form.url, form.name, form.id) : undefined}
+                  />
                 ))}
               </div>
-            </CollapsibleCard>
+            </CategoryCard>
 
-            <CollapsibleCard
-              icon={<FileText className="text-green-600" size={24} />}
+            <CategoryCard
+              icon={<FileText color={color.primary} size={22} />}
+              category="commissioning"
               title="Commissioning & Test Certificates"
               count={allCommissioningForms.length}
               expanded={expandedSections.commissioning}
@@ -1084,23 +976,54 @@ const AsBuiltFormSelector = () => {
             >
               <div className="grid md:grid-cols-2 gap-3">
                 {allCommissioningForms.map(cert => (
-                  <div key={cert.id} onClick={() => cert.hasLink && handleFormClick(cert.url, cert.name, cert.id)}
-                    className="p-4 border-2 border-green-200 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 hover:border-green-300 active:bg-green-200 transition-all">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <p className="font-bold text-green-900">{headingOf(cert.id)}</p>
-                        </div>
-                        <p className="text-sm text-gray-700">{cert.id + ' · ' + cert.name}</p>
-                      </div>
-                      <ExternalLink className="flex-shrink-0 text-green-600" size={18} />
-                    </div>
-                  </div>
+                  <FormCard
+                    key={cert.id}
+                    category="commissioning"
+                    title={headingOf(cert.id)}
+                    subtitle={cert.id}
+                    onClick={cert.hasLink ? () => handleFormClick(cert.url, cert.name, cert.id) : undefined}
+                  />
                 ))}
               </div>
-            </CollapsibleCard>
+            </CategoryCard>
           </>
         )}
+
+        {/* Footer: app identity, version and About */}
+        <footer style={{ marginTop: 'auto', paddingTop: 28 }}>
+          <div style={{
+            background: color.surface, border: `1px solid ${color.outlineVariant}`,
+            borderRadius: radius.lg, boxShadow: elevation.level1,
+            padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12,
+          }}>
+            <div style={{
+              width: 40, height: 40, borderRadius: radius.md, flexShrink: 0,
+              background: color.primarySoft, border: `1px solid ${color.primaryBorder}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <FileText size={20} color={color.primary} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: type.body, fontWeight: 700, color: color.onSurface, lineHeight: 1.2 }}>
+                Form<span style={{ color: color.primary }}>Works</span>
+              </div>
+              <div style={{ fontSize: type.caption, color: color.onSurfaceVariant, marginTop: 2 }}>
+                Version {APP_VERSION}
+              </div>
+            </div>
+            <button
+              onClick={() => setShowAbout(true)}
+              style={{
+                minHeight: touch.min, padding: '0 18px', borderRadius: radius.pill,
+                border: `2px solid ${color.primaryBorder}`, background: color.primarySoft,
+                color: color.primary, fontFamily: 'inherit', fontSize: type.caption + 1,
+                fontWeight: 700, cursor: 'pointer', flexShrink: 0,
+              }}
+            >
+              About
+            </button>
+          </div>
+        </footer>
       </div>
 
       {/* ── PDF Viewer Modal ──────────────────────────────────────────────── */}
@@ -1232,6 +1155,114 @@ const AsBuiltFormSelector = () => {
 
       {/* ── Announcement (live notice from the admin page, shown once per device) ── */}
       <AnnouncementModal />
+
+      {/* ── About screen (opened from the footer) ─────────────────────────── */}
+      {showAbout && (
+        <div
+          onClick={() => setShowAbout(false)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 2000,
+            background: 'rgba(0,0,0,0.6)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '1.5rem',
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: color.surface, borderRadius: radius.xl, padding: '1.75rem',
+              maxWidth: 400, width: '100%', maxHeight: '85dvh', overflowY: 'auto',
+              boxShadow: elevation.level3,
+              fontFamily: "'Segoe UI', system-ui, sans-serif",
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <FileText size={32} color={color.primary} style={{ flexShrink: 0 }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: type.headline, color: color.onSurface, letterSpacing: '-0.02em' }}>
+                  Form<span style={{ color: color.primary }}>Works</span>
+                </div>
+                <div style={{ fontSize: type.caption, color: color.onSurfaceVariant }}>Version {APP_VERSION}</div>
+              </div>
+            </div>
+
+            <p style={{ fontSize: type.body, color: color.onSurface, lineHeight: 1.5, margin: '0 0 18px' }}>
+              Guided field forms and as-builts for Powerco technicians.
+            </p>
+
+            {[
+              ['Created and maintained by', 'Donald Win'],
+              ['Coded in', 'React, Vite and pdf-lib'],
+              ['Your data', 'Saved by your browser on this device: drafts, projects and My Details. Clearing the browser\'s site data or switching browser removes them, so back up from My Details. Works offline once installed.'],
+            ].map(([label, value]) => (
+              <div key={label} style={{ marginBottom: 12 }}>
+                <div style={{
+                  fontSize: type.label, fontWeight: 700, color: color.onSurfaceVariant,
+                  textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2,
+                }}>{label}</div>
+                <div style={{ fontSize: type.body, color: color.onSurface, lineHeight: 1.45 }}>{value}</div>
+              </div>
+            ))}
+
+            <div style={{ marginBottom: 14 }}>
+              <div style={{
+                fontSize: type.label, fontWeight: 700, color: color.onSurfaceVariant,
+                textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4,
+              }}>Acknowledgements</div>
+              {[
+                'Liberation Sans font (SIL Open Font License 1.1)',
+                'Address lookup © OpenStreetMap contributors (ODbL)',
+                'Altitude uses the LINZ NZGeoid2016 model (CC BY 4.0)',
+                'React and React DOM (MIT)',
+                'pdf-lib and @pdf-lib/fontkit (MIT)',
+                'pdf.js, pdfjs-dist (Apache 2.0)',
+                'Comlink (Apache 2.0)',
+                'idb-keyval (Apache 2.0)',
+                'lucide-react icons (ISC)',
+                'vite-plugin-pwa and Workbox (MIT)',
+                'Vite, @vitejs/plugin-react, Tailwind CSS and Vitest (MIT), build and test tools',
+              ].map(line => (
+                <div key={line} style={{ fontSize: type.caption + 1, color: color.onSurface, lineHeight: 1.5 }}>
+                  {line}
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+              <button
+                onClick={() => { setShowAbout(false); setShowFeedback(true) }}
+                style={{
+                  width: '100%', minHeight: touch.min, borderRadius: radius.md,
+                  border: `2px solid ${color.primary}`, background: color.surface, color: color.primary,
+                  fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                Report a bug or request a feature
+              </button>
+              <button
+                onClick={() => { setShowAbout(false); setShowFullChangelog(true) }}
+                style={{
+                  width: '100%', minHeight: touch.min, borderRadius: radius.md,
+                  border: `2px solid ${color.primary}`, background: color.surface, color: color.primary,
+                  fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                What's new
+              </button>
+              <button
+                onClick={() => setShowAbout(false)}
+                style={{
+                  width: '100%', minHeight: touch.min, borderRadius: radius.md,
+                  border: 'none', background: color.primary, color: color.onPrimary,
+                  fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Changelog Modal ───────────────────────────────────────────────── */}
       {changelogQueue.length > 0 && changelogQueue[changelogIdx] && (() => {
@@ -1451,23 +1482,6 @@ const AsBuiltFormSelector = () => {
           }}>✕</button>
         </div>
       )}
-
-      {/* ── Version Number ────────────────────────────────────────────────── */}
-      <button
-        onClick={() => setShowFullChangelog(true)}
-        title="View changelog"
-        style={{
-          position: 'fixed', bottom: '12px', right: '12px',
-          fontSize: '11px', color: '#6b7280',
-          backgroundColor: 'rgba(255,255,255,0.9)',
-          padding: '4px 8px', borderRadius: '6px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-          userSelect: 'none', zIndex: 1000,
-          border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-        }}
-      >
-        v{APP_VERSION}
-      </button>
     </div>
   )
 }
@@ -1481,7 +1495,4 @@ function App() {
 }
 
 export default App
-
-
-
 

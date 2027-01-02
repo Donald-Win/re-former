@@ -17,10 +17,13 @@
  *   const crashRecovery = useCrashRecovery({ formKey: FORM_KEY, setD, setStep, setPhotos })
  *   ...
  *   <CrashRecoveryBanner recovery={crashRecovery} accent={ACCENT} />
+ *
+ * Release: 2.43.0 — 48px touch targets and theme tokens. Logic unchanged.
  */
 import { FolderOpen } from 'lucide-react'
 import { draftAge } from './draftStore'
 import { APP_ACCENT } from './constants'
+import { color, radius, type, touch, elevation } from './theme'
 
 export function CrashRecoveryBanner({ recovery, accent = APP_ACCENT }) {
   if (!recovery || !recovery.available) return null
@@ -42,38 +45,38 @@ export function CrashRecoveryBanner({ recovery, accent = APP_ACCENT }) {
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 500 }} />
       <div style={{
         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-        zIndex: 501, background: '#fff', borderRadius: 20, padding: '1.75rem',
+        zIndex: 501, background: color.surface, borderRadius: radius.xl, padding: '1.75rem',
         maxWidth: 380, width: 'calc(100% - 2.5rem)',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.35)',
+        boxShadow: elevation.level3,
         fontFamily: "'Segoe UI', system-ui, sans-serif",
       }}>
         <div style={{
-          width: 44, height: 44, borderRadius: 12, background: accent + '15',
+          width: 44, height: 44, borderRadius: radius.md, background: accent + '15',
           display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14,
         }}>
           <FolderOpen size={22} color={accent} />
         </div>
 
-        <div style={{ fontWeight: 800, fontSize: 17, color: '#111827', marginBottom: 6 }}>
+        <div style={{ fontWeight: 800, fontSize: type.title, color: color.onSurface, marginBottom: 6 }}>
           Unsaved progress found
         </div>
 
-        <p style={{ fontSize: 13.5, color: '#6b7280', lineHeight: 1.5, margin: '0 0 6px' }}>
+        <p style={{ fontSize: type.body, color: color.onSurfaceVariant, lineHeight: 1.5, margin: '0 0 6px' }}>
           This form was left open {draftAge(recovery)} without being saved or submitted.
           Would you like to continue where you left off?
         </p>
 
         {subline && (
-          <p style={{ fontSize: 12, color: '#9ca3af', margin: '0 0 4px' }}>{subline}</p>
+          <p style={{ fontSize: type.caption + 1, color: color.onSurfaceMuted, margin: '0 0 4px' }}>{subline}</p>
         )}
 
         <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
           <button
             onClick={handleDiscard}
             style={{
-              flex: 1, padding: '12px 0', borderRadius: 12,
-              border: '1.5px solid #e5e7eb', background: '#fff', color: '#6b7280',
-              fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+              flex: 1, minHeight: touch.min, borderRadius: radius.md,
+              border: `1.5px solid ${color.outlineVariant}`, background: color.surface, color: color.onSurfaceVariant,
+              fontFamily: 'inherit', fontSize: type.body, fontWeight: 600, cursor: 'pointer',
             }}
           >
             Start Fresh
@@ -81,9 +84,9 @@ export function CrashRecoveryBanner({ recovery, accent = APP_ACCENT }) {
           <button
             onClick={recovery.restore}
             style={{
-              flex: 1.4, padding: '12px 0', borderRadius: 12,
-              border: 'none', background: accent, color: '#fff',
-              fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+              flex: 1.4, minHeight: touch.min, borderRadius: radius.md,
+              border: 'none', background: accent, color: color.onPrimary,
+              fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
             }}
           >
             Continue Editing

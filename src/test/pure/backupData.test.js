@@ -9,7 +9,7 @@ describe('parseBackup', () => {
   })
 
   it('rejects a file from another app', () => {
-    expect(() => parseBackup(JSON.stringify({ app: 'other', version: 1 }))).toThrow(/re-former backup/)
+    expect(() => parseBackup(JSON.stringify({ app: 'other', version: 1 }))).toThrow(/FormWorks backup/)
   })
 
   it('rejects a backup from a newer version', () => {
@@ -35,3 +35,4 @@ describe('backupFilename', () => {
     expect(backupFilename(new Date(2026, 11, 3))).toBe('re-former-backup-2026-12-03.json')
   })
 })
+

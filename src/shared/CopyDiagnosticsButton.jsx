@@ -4,9 +4,12 @@
  * If the clipboard isn't available (some iPad home-screen setups refuse it),
  * the report is shown in a read-only box that selects itself on tap, so it
  * can be copied by hand. The reason the clipboard failed is shown too.
+ *
+ * Release: 2.43.0 — 48px touch target. Logic unchanged.
  */
 import { useEffect, useRef, useState } from 'react'
 import { buildDiagnosticsReport, describeError } from './errorLog'
+import { touch, radius, type } from './theme'
 
 export function CopyDiagnosticsButton({ accent = '#4f46e5', label = 'Copy diagnostics' }) {
   const [state, setState] = useState('idle') // idle | copied | failed
@@ -45,9 +48,9 @@ export function CopyDiagnosticsButton({ accent = '#4f46e5', label = 'Copy diagno
         type="button"
         onClick={copy}
         style={{
-          padding: '9px 14px', borderRadius: 8, border: 'none',
+          minHeight: touch.min, padding: '0 16px', borderRadius: radius.md, border: 'none',
           background: state === 'copied' ? '#16a34a' : accent,
-          color: '#fff', fontFamily: 'inherit', fontSize: 13,
+          color: '#fff', fontFamily: 'inherit', fontSize: type.body,
           fontWeight: 700, cursor: 'pointer',
         }}
       >
@@ -63,7 +66,7 @@ export function CopyDiagnosticsButton({ accent = '#4f46e5', label = 'Copy diagno
             width: '100%', marginTop: 8, boxSizing: 'border-box',
             fontFamily: 'monospace', fontSize: 11, lineHeight: 1.4,
             background: '#0f172a', color: '#e2e8f0',
-            border: '1px solid #334155', borderRadius: 6, padding: 8,
+            border: '1px solid #334155', borderRadius: radius.sm, padding: 8,
           }}
         />
       )}

@@ -1,6 +1,6 @@
 {
-  "name": "re-former",
-  "version": "2.42.1",
+  "name": "formworks",
+  "version": "2.44.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,3 +29,5 @@
     "vitest": "^4.1.7"
   }
 }
+
+

@@ -1,13 +1,14 @@
-// Shared design tokens — import into any wizard or shared component
+// Shared design tokens — import into any wizard or shared component.
+// Values come from theme.js. These export names are kept so existing imports keep working.
+import { color } from './theme'
 
-export const APP_ACCENT = '#4f46e5'   // indigo-600 — primary colour
-export const APP_YELLOW = '#FFD700'   // progress bar fill
+export const APP_ACCENT = color.primary   // indigo-600 — brand colour for every screen
+export const APP_YELLOW = '#FFD700'       // progress bar fill (fallback in WizardShell)
 
-// Standard indigo wizard colour scheme shared by most wizard types.
-// TransformerWizard uses per-step schemes (green/red/neutral).
-// HVInspectionWizard omits bg/mid/border (uses WizardShell defaults).
+// Standard indigo wizard colour scheme. Every wizard now uses the brand indigo.
+// TransformerWizard uses its own green / red / indigo steps from theme.js.
 export const WIZARD_COLORS = {
-  bg:     '#eef2ff',   // indigo-50
-  mid:    '#e0e7ff',   // indigo-100
-  border: '#c7d2fe',   // indigo-200
+  bg:     color.primarySoft,       // indigo-50
+  mid:    color.primaryContainer,  // indigo-100
+  border: color.primaryBorder,     // indigo-200
 }

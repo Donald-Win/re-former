@@ -44,12 +44,16 @@
  * All data and geometry live in planModel.js (unit tested); this file
  * is UI. What you see is what prints: the SVG viewBox is the plan box in PDF
  * points.
+ *
+ * Release: 2.43.0 — 48px touch targets for tools, chips, colour choices,
+ * steppers and zoom controls. Editing and geometry logic unchanged.
  */
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useId } from 'react'
 import { WF, SectionHead } from './WizardInputs'
 import { layoutFor, EARTH_LAYOUT } from './planLayouts'
 import { PlanTemplatePicker } from './PlanTemplatePicker'
 import { APP_ACCENT } from './constants'
+import { color, radius, type, touch, elevation } from './theme'
 import {
   PLAN_W, PLAN_H, NORTH, LABEL_SIZE, INK,
   COLORS, LINE_PATTERNS, LINE_WEIGHTS, POINT_KINDS, DIM_ORIENTS, LABEL_POSITIONS,
@@ -238,14 +242,14 @@ export function PlanSvg({
 
 // ── Small UI atoms ───────────────────────────────────────────────────────────
 const btn = (active, accent, extra = {}) => ({
-  padding: '9px 12px', borderRadius: 9, cursor: 'pointer', fontFamily: 'inherit',
-  fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
-  border: `2px solid ${active ? accent : '#d1d5db'}`,
-  background: active ? accent : '#fff', color: active ? '#fff' : '#374151',
+  minHeight: touch.min, padding: '0 12px', borderRadius: radius.md, cursor: 'pointer', fontFamily: 'inherit',
+  fontSize: type.caption + 1, fontWeight: 700, whiteSpace: 'nowrap',
+  border: `2px solid ${active ? accent : color.outline}`,
+  background: active ? accent : color.surface, color: active ? color.onPrimary : color.onSurface,
   ...extra,
 })
-const chipBtn = (active, accent) => btn(active, accent, { padding: '7px 10px', fontSize: 12 })
-const chipRow = { display: 'flex', gap: 6, overflowX: 'auto', padding: '2px 0', marginBottom: 4 }
+const chipBtn = (active, accent) => btn(active, accent, { padding: '0 12px', fontSize: type.caption + 1 })
+const chipRow = { display: 'flex', gap: 8, overflowX: 'auto', padding: '4px 0', marginBottom: 4 }
 
 function ShapeChips({ value, onPick, accent }) {
   return (
@@ -306,12 +310,12 @@ function LabelPosChips({ value, onPick, accent }) {
 
 // Draws the caps of one line, in any colour. Used on the plan and for the
 // little samples in the chip buttons.
-function CapGlyph({ el, color = 'currentColor' }) {
+function CapGlyph({ el, color: stroke = 'currentColor' }) {
   const caps = capGeometry(el)
   if (!caps.length) return null
   const w = lineWidth(el)
   return (
-    <g stroke={color} fill={color} strokeLinecap="butt">
+    <g stroke={stroke} fill={stroke} strokeLinecap="butt">
       {caps.map((c, i) => (
         <g key={i}>
           {c.lines.map((l, j) => (
@@ -368,14 +372,19 @@ function OrientChips({ value, onPick, accent }) {
 
 function ColorDots({ value, onPick }) {
   return (
-    <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '4px 2px' }}>
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '4px 0' }}>
       {COLORS.map(c => (
         <button key={c.id} onClick={() => onPick(c.id)} aria-label={c.label} title={c.label} style={{
-          width: 34, height: 34, borderRadius: '50%', cursor: 'pointer', padding: 0,
-          background: c.hex,
-          border: value === c.id ? '3px solid #f59e0b' : '2px solid #fff',
-          boxShadow: value === c.id ? '0 0 0 2px #111' : '0 0 0 1px #9ca3af',
-        }} />
+          width: touch.min, height: touch.min, minWidth: touch.min, borderRadius: '50%', cursor: 'pointer', padding: 0,
+          background: 'transparent', border: 'none',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <span style={{
+            width: 32, height: 32, borderRadius: '50%', background: c.hex,
+            border: value === c.id ? `3px solid ${color.warningBorder}` : `2px solid ${color.surface}`,
+            boxShadow: value === c.id ? `0 0 0 2px ${color.onSurface}` : `0 0 0 1px ${color.onSurfaceMuted}`,
+          }} />
+        </button>
       ))}
     </div>
   )
@@ -384,13 +393,13 @@ function ColorDots({ value, onPick }) {
 // − value + control. `min`/`max` bound it; step is 2 units.
 function Stepper({ label, value, onChange, accent, min = SIZE_MIN, max }) {
   const bump = d => onChange(Math.min(max, Math.max(min, Math.round(value + d))))
-  const sb = { ...btn(false, accent), padding: '6px 14px', fontSize: 16, lineHeight: 1 }
+  const sb = { ...btn(false, accent), width: touch.min, padding: 0, fontSize: 18, lineHeight: 1 }
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-      <div style={{ width: 62, fontSize: 12, fontWeight: 700, color: '#555', textTransform: 'uppercase' }}>{label}</div>
-      <button onClick={() => bump(-2)} style={sb}>−</button>
-      <div style={{ minWidth: 34, textAlign: 'center', fontWeight: 700, fontSize: 14 }}>{Math.round(value)}</div>
-      <button onClick={() => bump(2)} style={sb}>+</button>
+      <div style={{ width: 62, fontSize: type.label, fontWeight: 700, color: color.onSurfaceVariant, textTransform: 'uppercase' }}>{label}</div>
+      <button onClick={() => bump(-2)} aria-label={`Decrease ${label}`} style={sb}>−</button>
+      <div style={{ minWidth: 40, textAlign: 'center', fontWeight: 700, fontSize: type.body }}>{Math.round(value)}</div>
+      <button onClick={() => bump(2)} aria-label={`Increase ${label}`} style={sb}>+</button>
     </div>
   )
 }
@@ -739,59 +748,59 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
 
   const toolBtn = (id, text) => (
     <button key={id} onClick={() => pickTool(id)}
-      style={{ ...btn(tool === id, accent), flex: 1, padding: '9px 2px', fontSize: 12 }}>{text}</button>
+      style={{ ...btn(tool === id, accent), flex: 1, padding: '0 2px', fontSize: type.caption }}>{text}</button>
   )
 
   return (
     <div style={{
-      position: 'fixed', inset: 0, zIndex: 300, background: '#f4f4f8',
+      position: 'fixed', inset: 0, zIndex: 300, background: color.surfaceVariant,
       display: 'flex', flexDirection: 'column', fontFamily: FONT,
     }}>
       {/* header */}
       <div style={{
-        background: accent, color: '#fff', padding: '10px 12px', flexShrink: 0,
+        background: accent, color: color.onPrimary, padding: '10px 12px', flexShrink: 0,
         display: 'flex', alignItems: 'center', gap: 8,
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Dimensioned Plan</div>
-          <div style={{ fontSize: 10, opacity: 0.8 }}>Pinch to zoom · two fingers to move</div>
+          <div style={{ fontWeight: 700, fontSize: type.title }}>Dimensioned Plan</div>
+          <div style={{ fontSize: type.caption - 1, opacity: 0.8 }}>Pinch to zoom · two fingers to move</div>
         </div>
         <button onClick={undo} disabled={histLen === 0} style={{
-          ...btn(false, accent), padding: '7px 10px', opacity: histLen === 0 ? 0.45 : 1,
+          ...btn(false, accent), padding: '0 12px', opacity: histLen === 0 ? 0.45 : 1,
         }}>↩ Undo</button>
         <button onClick={onClose} style={{
-          padding: '8px 14px', borderRadius: 9, border: 'none', background: '#fff', color: accent,
-          fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer',
+          minHeight: touch.min, padding: '0 16px', borderRadius: radius.md, border: 'none', background: color.surface, color: accent,
+          fontFamily: 'inherit', fontSize: type.body, fontWeight: 800, cursor: 'pointer',
         }}>Done</button>
       </div>
 
       {/* zoom bar */}
       <div style={{
-        background: '#e0e7ff', padding: '6px 12px', flexShrink: 0,
+        background: color.primaryContainer, padding: '6px 12px', flexShrink: 0,
         display: 'flex', alignItems: 'center', gap: 8,
       }}>
-        <button onClick={() => zoomBy(1 / 1.4)} disabled={zoom <= ZOOM_MIN + 0.001}
-          style={{ ...btn(false, accent), padding: '4px 13px', fontSize: 16, opacity: zoom <= ZOOM_MIN + 0.001 ? 0.45 : 1 }}>−</button>
-        <div style={{ minWidth: 44, textAlign: 'center', fontWeight: 700, fontSize: 13, color: accent }}>
+        <button onClick={() => zoomBy(1 / 1.4)} disabled={zoom <= ZOOM_MIN + 0.001} aria-label="Zoom out"
+          style={{ ...btn(false, accent), width: touch.min, padding: 0, fontSize: 18, opacity: zoom <= ZOOM_MIN + 0.001 ? 0.45 : 1 }}>−</button>
+        <div style={{ minWidth: 48, textAlign: 'center', fontWeight: 700, fontSize: type.caption + 1, color: accent }}>
           {Math.round(zoom * 100)}%
         </div>
-        <button onClick={() => zoomBy(1.4)} disabled={zoom >= ZOOM_MAX - 0.001}
-          style={{ ...btn(false, accent), padding: '4px 13px', fontSize: 16, opacity: zoom >= ZOOM_MAX - 0.001 ? 0.45 : 1 }}>+</button>
+        <button onClick={() => zoomBy(1.4)} disabled={zoom >= ZOOM_MAX - 0.001} aria-label="Zoom in"
+          style={{ ...btn(false, accent), width: touch.min, padding: 0, fontSize: 18, opacity: zoom >= ZOOM_MAX - 0.001 ? 0.45 : 1 }}>+</button>
         <button onClick={zoomFit} disabled={zoom === 1}
-          style={{ ...btn(false, accent), padding: '5px 11px', fontSize: 12, opacity: zoom === 1 ? 0.45 : 1 }}>Fit</button>
+          style={{ ...btn(false, accent), padding: '0 14px', opacity: zoom === 1 ? 0.45 : 1 }}>Fit</button>
         <div style={{ flex: 1 }} />
         {formKey && (
           <button onClick={() => setTplOpen(true)}
-            style={{ ...btn(false, accent), padding: '5px 11px', fontSize: 12 }}>📁 Templates</button>
+            style={{ ...btn(false, accent), padding: '0 14px' }}>📁 Templates</button>
         )}
       </div>
 
       {/* canvas */}
       <div ref={scrollRef} style={{
-        flexShrink: 0, overflow: 'auto', background: '#e5e7eb', padding: PAD,
+        flexShrink: 0, overflow: 'auto', background: color.outlineVariant, padding: PAD,
         maxHeight: '48vh', WebkitOverflowScrolling: 'touch',
       }}>
-        <div style={{ width: `${zoom * 100}%`, boxShadow: '0 1px 6px rgba(0,0,0,0.2)' }}>
+        <div style={{ width: `${zoom * 100}%`, boxShadow: elevation.level2 }}>
           <PlanSvg
             plan={plan} layout={layout} selectedId={selId} pending={pending} ppu={ppu} editing
             snapMarks={snapMarks} snapHint={snapHint}
@@ -805,7 +814,7 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
 
       {/* tools + selection */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 12px calc(14px + env(safe-area-inset-bottom, 0px))' }}>
-        <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
           {toolBtn('select', '☝ Select')}
           {toolBtn('shape',  '▭ Shape')}
           {toolBtn('line',   '╱ Line')}
@@ -836,16 +845,16 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
         )}
         {tool === 'text' && <ColorDots value={txColor} onPick={setTxColor} />}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0', minHeight: 30 }}>
-          <div style={{ flex: 1, fontSize: 12, color: '#6b7280', lineHeight: 1.4 }}>{hint}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0', minHeight: touch.min }}>
+          <div style={{ flex: 1, fontSize: type.caption + 1, color: color.onSurfaceVariant, lineHeight: 1.4 }}>{hint}</div>
           {(tool === 'line' || tool === 'dim') && pending && (
-            <button onClick={() => setPending(null)} style={{ ...btn(false, accent), padding: '6px 12px' }}>Cancel</button>
+            <button onClick={() => setPending(null)} style={{ ...btn(false, accent), padding: '0 14px' }}>Cancel</button>
           )}
         </div>
 
         {sel && (
           <div style={{
-            background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, padding: '12px 12px 4px',
+            background: color.surface, border: `1.5px solid ${color.outlineVariant}`, borderRadius: radius.lg, padding: '12px 12px 4px',
           }}>
             <SectionHead label={selTitle} accent={accent} />
             <WF key={sel.id}
@@ -878,8 +887,8 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
                   <Stepper label="Offset" value={sel.offset} accent={accent} min={-layout.box.h} max={layout.box.h}
                     onChange={v => offsetSel(sel.id, v)} />
                   <button onClick={() => offsetSel(sel.id, -sel.offset)}
-                    style={{ ...btn(false, accent), padding: '6px 12px', fontSize: 12 }}>Flip to other side</button>
-                  <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 6 }}>
+                    style={{ ...btn(false, accent), padding: '0 14px' }}>Flip to other side</button>
+                  <div style={{ fontSize: type.caption, color: color.onSurfaceMuted, marginTop: 6 }}>
                     You can also drag the diamond handle in the middle of the dimension line.
                   </div>
                 </div>
@@ -900,7 +909,7 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
                 <div style={{ marginBottom: 10 }}>
                   <ShapeChips value={sel.kind} onPick={k => changeProp(sel.id, { kind: k })} accent={accent} />
                   <ColorDots value={sel.color} onPick={c => changeProp(sel.id, { color: c })} />
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#555', textTransform: 'uppercase', margin: '8px 0 2px' }}>
+                  <div style={{ fontSize: type.label, fontWeight: 700, color: color.onSurfaceVariant, textTransform: 'uppercase', margin: '8px 0 2px' }}>
                     Label position
                   </div>
                   <LabelPosChips value={sel.labelPos} onPick={o => changeProp(sel.id, { labelPos: o })} accent={accent} />
@@ -911,12 +920,12 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
                       <>
                         <Stepper label="Width"  value={w} accent={accent} onChange={v => resizeSel(sel.id, v, h)} max={sizeLimits(sel.kind, layout).w} />
                         <Stepper label="Height" value={h} accent={accent} onChange={v => resizeSel(sel.id, w, v)} max={sizeLimits(sel.kind, layout).h} />
-                        <button onClick={() => resizeSel(sel.id, w, w)} style={{ ...btn(false, accent), padding: '6px 12px', fontSize: 12 }}>
+                        <button onClick={() => resizeSel(sel.id, w, w)} style={{ ...btn(false, accent), padding: '0 14px' }}>
                           Make square
                         </button>
                       </>
                     )}
-                    <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 6 }}>
+                    <div style={{ fontSize: type.caption, color: color.onSurfaceMuted, marginTop: 6 }}>
                       You can also drag the square handle at the corner of the shape.
                     </div>
                   </div>}
@@ -925,9 +934,9 @@ function PlanEditor({ plan, onChange, onClose, accent, formKey }) {
             })()}
 
             <button onClick={deleteSel} style={{
-              width: '100%', padding: '10px 0', marginBottom: 12, borderRadius: 9,
-              border: '2px solid #fca5a5', background: '#fff5f5', color: '#dc2626',
-              fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer',
+              width: '100%', minHeight: touch.min, marginBottom: 12, borderRadius: radius.md,
+              border: `2px solid ${color.errorBorder}`, background: color.errorContainer, color: color.error,
+              fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
             }}>Delete this {sel.t === 'ln' ? 'line' : sel.t === 'dim' ? 'dimension' : sel.kind === 'text' ? 'text' : 'shape'}</button>
           </div>
         )}
@@ -964,38 +973,38 @@ export function PlanSketchStep({ plan: rawPlan, onChange, formKey, accent = APP_
 
   return (
     <div>
-      <p style={{ margin: '0 0 10px', fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 10px', fontSize: type.body, color: color.onSurfaceVariant, lineHeight: 1.5 }}>
         Build the plan from shapes, lines, dimensions and text — label things as whatever they
         are (pole, kerb, earth wire…). It prints in the plan box on the form.
       </p>
 
-      <div style={{ border: `1.5px solid ${accent}40`, borderRadius: 10, overflow: 'hidden', marginBottom: 10 }}>
+      <div style={{ border: `1.5px solid ${accent}40`, borderRadius: radius.md, overflow: 'hidden', marginBottom: 10 }}>
         <PlanSvg plan={plan} layout={layout} />
       </div>
 
-      <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 10 }}>
+      <div style={{ fontSize: type.caption, color: color.onSurfaceMuted, marginBottom: 10 }}>
         {empty ? 'Nothing drawn yet.'
           : [...counts, ...(layout.north ? [plan.northSet ? 'north set' : 'north not set'] : [])].join(' · ')}
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={() => setEditing(true)} style={{
-          flex: 1, padding: '13px 0', borderRadius: 12, border: 'none', background: accent, color: '#fff',
-          fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer',
+          flex: 1, minHeight: touch.min + 8, borderRadius: radius.md, border: 'none', background: accent, color: color.onPrimary,
+          fontFamily: 'inherit', fontSize: type.body + 1, fontWeight: 700, cursor: 'pointer',
         }}>{empty ? '✏️ Draw plan' : '✏️ Edit plan'}</button>
         {!empty && (
           <button onClick={clearPlan} style={{
-            padding: '13px 16px', borderRadius: 12, border: '2px solid #fca5a5', background: '#fff5f5',
-            color: '#dc2626', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            minHeight: touch.min + 8, padding: '0 16px', borderRadius: radius.md, border: `2px solid ${color.errorBorder}`, background: color.errorContainer,
+            color: color.error, fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
           }}>Clear</button>
         )}
       </div>
 
       {formKey && (
         <button onClick={() => setTplOpen(true)} style={{
-          width: '100%', marginTop: 8, padding: '11px 0', borderRadius: 12,
+          width: '100%', minHeight: touch.min, marginTop: 8, borderRadius: radius.md,
           border: `2px solid ${accent}`, background: accent + '10', color: accent,
-          fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+          fontFamily: 'inherit', fontSize: type.body, fontWeight: 700, cursor: 'pointer',
         }}>{empty ? '📁 Start from a template' : '📁 Templates'}</button>
       )}
 
@@ -1014,5 +1023,3 @@ export function PlanSketchStep({ plan: rawPlan, onChange, formKey, accent = APP_
     </div>
   )
 }
-
-

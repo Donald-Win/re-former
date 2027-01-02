@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import { FileText } from 'lucide-react'
 import { WizardShell } from '../shared/WizardShell'
-import { APP_ACCENT, APP_YELLOW } from '../shared/constants'
+import { APP_ACCENT, APP_YELLOW, WIZARD_COLORS } from '../shared/constants'
+import { transformer } from '../shared/theme'
 import { useWizardSetup } from '../shared/useWizardSetup'
 import { useDraft, useCrashRecovery } from '../shared/useDraft'
 import { DraftPicker } from '../shared/DraftPicker'
@@ -25,15 +26,16 @@ const generateTransformerPdf = createWorkerGenerator('TransformerPdfGenerator', 
 const W_PURPLE = APP_ACCENT
 const W_YELLOW = APP_YELLOW
 
-// ── Step colour schemes ───────────────────────────────────────────────────────
-const W_GREEN        = '#15803d'
-const W_GREEN_BG     = '#f0fdf4'
-const W_GREEN_MID    = '#dcfce7'
-const W_GREEN_BORDER = '#86efac'
-const W_RED          = '#dc2626'
-const W_RED_BG       = '#fef2f2'
-const W_RED_MID      = '#fee2e2'
-const W_RED_BORDER   = '#fca5a5'
+// ── Step colour schemes (from theme.js) ───────────────────────────────────────
+// Green = issued (new) transformer, red = removed (old) transformer, indigo = neutral.
+const W_GREEN        = transformer.issued.accent
+const W_GREEN_BG     = transformer.issued.bg
+const W_GREEN_MID    = transformer.issued.mid
+const W_GREEN_BORDER = transformer.issued.border
+const W_RED          = transformer.removed.accent
+const W_RED_BG       = transformer.removed.bg
+const W_RED_MID      = transformer.removed.mid
+const W_RED_BORDER   = transformer.removed.border
 
 const STEP_SCHEME = [
   'neutral','neutral',
@@ -45,7 +47,7 @@ const STEP_SCHEME = [
 function schemeColors(scheme) {
   if (scheme === 'issued')  return { bg: W_GREEN_BG,  mid: W_GREEN_MID,  border: W_GREEN_BORDER,  accent: W_GREEN,  label: 'Issued'  }
   if (scheme === 'removed') return { bg: W_RED_BG,    mid: W_RED_MID,    border: W_RED_BORDER,    accent: W_RED,    label: 'Removed' }
-  return { bg: '#f4f4f8', mid: '#eee', border: '#ddd', accent: W_PURPLE, label: '' }
+  return { bg: WIZARD_COLORS.bg, mid: WIZARD_COLORS.mid, border: WIZARD_COLORS.border, accent: W_PURPLE, label: '' }
 }
 
 // ── Step list ─────────────────────────────────────────────────────────────────
@@ -408,4 +410,3 @@ function TransformerWizardApp({ onClose }) {
 }
 
 export default TransformerWizardApp
-

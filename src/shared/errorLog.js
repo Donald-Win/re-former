@@ -147,7 +147,7 @@ export function buildDiagnosticsReport() {
   const env = getEnvironment()
   const { features, userAgent, ...device } = env
   const lines = [
-    're-former diagnostics',
+    'FormWorks diagnostics',
     `Generated: ${new Date().toISOString()}`,
     '',
     'Device',
@@ -184,3 +184,4 @@ export function installGlobalErrorHandlers() {
     reportError('unhandled-promise', e.reason)
   })
 }
+

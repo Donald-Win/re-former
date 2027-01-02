@@ -11,12 +11,15 @@
  *   onClose   fn()
  *   onSelect  fn({ projectName, npJobNumber, pcoWONo, ciwrNo })
  *   accent    string
+ *
+ * Release: 2.43.0 — 48px touch targets and theme tokens. Logic unchanged.
  */
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Plus, FolderOpen, Trash2, X, ChevronRight, Check, Pencil } from 'lucide-react'
 import { listProjects, saveProject, deleteProject, projectLabel, projectSub } from './projectStore'
 import { APP_ACCENT } from './constants'
 import { wInp, wLbl } from './WizardInputs'
+import { color, radius, type, touch, elevation } from './theme'
 
 export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) {
   const [mode, setMode]             = useState('menu')
@@ -102,7 +105,7 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
 
   const sheetContainer = {
     position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401,
-    background: '#fff', borderRadius: '20px 20px 0 0',
+    background: color.surface, borderRadius: `${radius.xl}px ${radius.xl}px 0 0`,
     boxShadow: '0 -4px 32px rgba(0,0,0,0.18)',
     maxHeight: '85vh', display: 'flex', flexDirection: 'column',
   }
@@ -110,18 +113,24 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
   const renderHeader = (title, onBack) => (
     <>
       <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 0' }}>
-        <div style={{ width: 40, height: 4, borderRadius: 2, background: '#e5e7eb' }} />
+        <div style={{ width: 40, height: 4, borderRadius: 2, background: color.outlineVariant }} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', padding: '12px 18px 8px', gap: 10 }}>
         {onBack && (
-          <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: '#6b7280', padding: '0 4px 0 0' }}>←</button>
+          <button onClick={onBack} aria-label="Back" style={{
+            width: touch.min, height: touch.min, border: 'none', background: 'transparent',
+            cursor: 'pointer', fontSize: 22, color: color.onSurfaceVariant, padding: 0, flexShrink: 0,
+          }}>←</button>
         )}
-        <span style={{ fontWeight: 700, fontSize: 17, color: '#111827', flex: 1 }}>{title}</span>
-        <button onClick={onClose} style={{ background: '#f3f4f6', border: 'none', borderRadius: 8, padding: 6, cursor: 'pointer', display: 'flex' }}>
-          <X size={18} color="#666" />
+        <span style={{ fontWeight: 700, fontSize: type.title, color: color.onSurface, flex: 1 }}>{title}</span>
+        <button onClick={onClose} aria-label="Close" style={{
+          width: touch.min, height: touch.min, border: 'none', background: color.surfaceVariant,
+          borderRadius: radius.md, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <X size={20} color={color.onSurfaceVariant} />
         </button>
       </div>
-      <div style={{ height: 1, background: '#f0f0f0', margin: '0 18px' }} />
+      <div style={{ height: 1, background: color.outlineVariant, margin: '0 18px' }} />
     </>
   )
 
@@ -132,35 +141,35 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
       <div style={sheetContainer}>
         {renderHeader('Project')}
         <div style={{ overflowY: 'auto', flex: 1, padding: '12px 18px 32px' }}>
-          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 4, marginBottom: 20 }}>
+          <p style={{ fontSize: type.body, color: color.onSurfaceVariant, marginTop: 4, marginBottom: 20, lineHeight: 1.4 }}>
             Projects save your job identifiers so you can load them into any form.
           </p>
           <button onClick={() => setMode('create')} style={{
-            width: '100%', padding: '16px', borderRadius: 14, marginBottom: 12,
+            width: '100%', minHeight: 72, padding: '16px', borderRadius: radius.lg, marginBottom: 12,
             border: `2px solid ${accent}`, background: accent + '12',
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14,
             fontFamily: 'inherit', textAlign: 'left',
           }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Plus size={22} color="#fff" />
+            <div style={{ width: 44, height: 44, borderRadius: radius.md, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Plus size={22} color={color.onPrimary} />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15, color: accent }}>Create New Project</div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>Enter job details and save for reuse</div>
+              <div style={{ fontWeight: 700, fontSize: type.body + 1, color: accent }}>Create New Project</div>
+              <div style={{ fontSize: type.caption + 1, color: color.onSurfaceVariant, marginTop: 2 }}>Enter job details and save for reuse</div>
             </div>
           </button>
           <button onClick={() => setMode('list')} style={{
-            width: '100%', padding: '16px', borderRadius: 14,
-            border: '2px solid #e5e7eb', background: '#f9fafb',
+            width: '100%', minHeight: 72, padding: '16px', borderRadius: radius.lg,
+            border: `2px solid ${color.outlineVariant}`, background: color.surfaceVariant,
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14,
             fontFamily: 'inherit', textAlign: 'left',
           }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <FolderOpen size={22} color="#6b7280" />
+            <div style={{ width: 44, height: 44, borderRadius: radius.md, background: color.outlineVariant, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FolderOpen size={22} color={color.onSurfaceVariant} />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15, color: '#374151' }}>Load Existing Project</div>
-              <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+              <div style={{ fontWeight: 700, fontSize: type.body + 1, color: color.onSurface }}>Load Existing Project</div>
+              <div style={{ fontSize: type.caption + 1, color: color.onSurfaceVariant, marginTop: 2 }}>
                 {projectsLoading
                   ? 'Loading…'
                   : projects.length === 0
@@ -190,7 +199,7 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                 value={form.projectName}
                 onChange={setF('projectName')}
                 placeholder="e.g. Pyes Pa Blitz"
-                style={{ ...wInp, borderColor: form.projectName ? accent : '#ddd' }}
+                style={{ ...wInp, borderColor: form.projectName ? accent : color.outline }}
               />
             </div>
 
@@ -216,12 +225,12 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                     autoCapitalize="characters"
                     style={{
                       ...wInp,
-                      borderColor: valid ? '#16a34a' : invalid ? '#dc2626' : '#ddd',
-                      background:  valid ? '#f0fdf4' : invalid ? '#fef2f2' : '#fafafa',
+                      borderColor: valid ? color.success : invalid ? color.error : color.outline,
+                      background:  valid ? color.successContainer : invalid ? color.errorContainer : color.surfaceInput,
                     }}
                   />
-                  {invalid && <div style={{ fontSize: 11, color: '#dc2626', marginTop: 4 }}>Must be TC, WF or WA followed by 7 digits — e.g. TC1234567</div>}
-                  {valid   && <div style={{ fontSize: 11, color: '#16a34a', marginTop: 4 }}>✓ Valid</div>}
+                  {invalid && <div style={{ fontSize: type.caption, color: color.error, marginTop: 4 }}>Must be TC, WF or WA followed by 7 digits — e.g. TC1234567</div>}
+                  {valid   && <div style={{ fontSize: type.caption, color: color.success, marginTop: 4 }}>✓ Valid</div>}
                 </div>
               )
             })()}
@@ -245,12 +254,12 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                     placeholder="e.g. 50512345"
                     style={{
                       ...wInp,
-                      borderColor: valid ? '#16a34a' : invalid ? '#dc2626' : '#ddd',
-                      background:  valid ? '#f0fdf4' : invalid ? '#fef2f2' : '#fafafa',
+                      borderColor: valid ? color.success : invalid ? color.error : color.outline,
+                      background:  valid ? color.successContainer : invalid ? color.errorContainer : color.surfaceInput,
                     }}
                   />
-                  {invalid && <div style={{ fontSize: 11, color: '#dc2626', marginTop: 4 }}>Must be 8 digits starting with 50 — e.g. 50512345</div>}
-                  {valid   && <div style={{ fontSize: 11, color: '#16a34a', marginTop: 4 }}>✓ Valid</div>}
+                  {invalid && <div style={{ fontSize: type.caption, color: color.error, marginTop: 4 }}>Must be 8 digits starting with 50 — e.g. 50512345</div>}
+                  {valid   && <div style={{ fontSize: type.caption, color: color.success, marginTop: 4 }}>✓ Valid</div>}
                 </div>
               )
             })()}
@@ -263,7 +272,7 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                 value={form.ciwrNo}
                 onChange={setF('ciwrNo')}
                 placeholder="e.g. 78901"
-                style={{ ...wInp, borderColor: form.ciwrNo ? accent : '#ddd' }}
+                style={{ ...wInp, borderColor: form.ciwrNo ? accent : color.outline }}
               />
             </div>
 
@@ -271,9 +280,9 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
               onClick={handleSaveAndLoad}
               disabled={!formValid || saving}
               style={{
-                width: '100%', padding: '15px', borderRadius: 14, border: 'none',
-                background: saved ? '#16a34a' : formValid ? accent : '#d1d5db',
-                color: '#fff', fontFamily: 'inherit', fontSize: 16,
+                width: '100%', minHeight: touch.min + 4, padding: '15px', borderRadius: radius.md, border: 'none',
+                background: saved ? color.success : formValid ? accent : color.outline,
+                color: color.onPrimary, fontFamily: 'inherit', fontSize: type.body + 1,
                 fontWeight: 700, cursor: formValid && !saving ? 'pointer' : 'default',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 transition: 'background 0.2s',
@@ -297,40 +306,40 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
         {renderHeader('Saved Projects', () => setMode('menu'))}
         <div style={{ overflowY: 'auto', flex: 1, padding: '12px 18px 32px' }}>
           {projectsLoading ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af', fontSize: 14 }}>Loading…</div>
+            <div style={{ textAlign: 'center', padding: '40px 0', color: color.onSurfaceMuted, fontSize: type.body }}>Loading…</div>
           ) : projects.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>
+            <div style={{ textAlign: 'center', padding: '40px 0', color: color.onSurfaceMuted }}>
               <FolderOpen size={40} style={{ margin: '0 auto 12px', display: 'block', opacity: 0.4 }} />
-              <div style={{ fontSize: 14 }}>No saved projects yet.</div>
+              <div style={{ fontSize: type.body }}>No saved projects yet.</div>
               <button onClick={() => setMode('create')} style={{
-                marginTop: 16, padding: '10px 20px', borderRadius: 10,
+                marginTop: 16, minHeight: touch.min, padding: '10px 20px', borderRadius: radius.md,
                 border: `2px solid ${accent}`, background: accent + '12',
-                color: accent, fontFamily: 'inherit', fontSize: 14,
+                color: accent, fontFamily: 'inherit', fontSize: type.body,
                 fontWeight: 600, cursor: 'pointer',
               }}>Create your first project</button>
             </div>
           ) : (
             projects.map(project => (
               <div key={project.id} style={{
-                border: '1px solid #f0f0f0', borderRadius: 12,
-                marginBottom: 10, overflow: 'hidden', background: '#fff',
+                border: `1px solid ${color.outlineVariant}`, borderRadius: radius.lg,
+                marginBottom: 10, overflow: 'hidden', background: color.surface, boxShadow: elevation.level1,
               }}>
                 {confirmDelete === project.id ? (
-                  <div style={{ padding: '14px 16px', background: '#fef2f2' }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#dc2626', marginBottom: 10 }}>
+                  <div style={{ padding: '14px 16px', background: color.errorContainer }}>
+                    <div style={{ fontSize: type.body, fontWeight: 600, color: color.error, marginBottom: 10 }}>
                       Delete &quot;{projectLabel(project)}&quot;?
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button onClick={() => handleDelete(project.id)} style={{
-                        flex: 1, padding: '9px 0', borderRadius: 8, border: 'none',
-                        background: '#dc2626', color: '#fff', fontFamily: 'inherit',
-                        fontSize: 13, fontWeight: 700, cursor: 'pointer',
+                        flex: 1, minHeight: touch.min, borderRadius: radius.md, border: 'none',
+                        background: color.error, color: color.onPrimary, fontFamily: 'inherit',
+                        fontSize: type.body, fontWeight: 700, cursor: 'pointer',
                       }}>Delete</button>
                       <button onClick={() => setConfirmDelete(null)} style={{
-                        flex: 1, padding: '9px 0', borderRadius: 8,
-                        border: '1px solid #e5e7eb', background: '#fff',
-                        color: '#6b7280', fontFamily: 'inherit',
-                        fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                        flex: 1, minHeight: touch.min, borderRadius: radius.md,
+                        border: `1px solid ${color.outline}`, background: color.surface,
+                        color: color.onSurfaceVariant, fontFamily: 'inherit',
+                        fontSize: type.body, fontWeight: 600, cursor: 'pointer',
                       }}>Cancel</button>
                     </div>
                   </div>
@@ -340,13 +349,13 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                       flex: 1, padding: '14px 16px', background: 'transparent',
                       border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
                     }}>
-                      <div style={{ fontWeight: 600, fontSize: 14, color: '#111827' }}>
+                      <div style={{ fontWeight: 700, fontSize: type.body, color: color.onSurface }}>
                         {projectLabel(project)}
                       </div>
                       {projectSub(project) && (
-                        <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>{projectSub(project)}</div>
+                        <div style={{ fontSize: type.caption + 1, color: color.onSurfaceVariant, marginTop: 2 }}>{projectSub(project)}</div>
                       )}
-                      <div style={{ fontSize: 11, color: '#d1d5db', marginTop: 2 }}>
+                      <div style={{ fontSize: type.caption, color: color.onSurfaceMuted, marginTop: 2 }}>
                         Saved {new Date(project.savedAt).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </div>
                     </button>
@@ -355,19 +364,19 @@ export function ProjectPicker({ open, onClose, onSelect, accent = APP_ACCENT }) 
                         setForm({ projectName: project.projectName, npJobNumber: project.npJobNumber, pcoWONo: project.pcoWONo, ciwrNo: project.ciwrNo })
                         setSaved(false)
                         setMode('create')
-                      }} style={{
-                        padding: '14px 12px', background: 'transparent',
-                        border: 'none', borderLeft: '1px solid #f0f0f0',
-                        cursor: 'pointer', display: 'flex', alignItems: 'center',
+                      }} aria-label={`Edit ${projectLabel(project)}`} style={{
+                        minWidth: touch.min, minHeight: touch.min, padding: 0, background: 'transparent',
+                        border: 'none', borderLeft: `1px solid ${color.outlineVariant}`,
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
                       }}>
-                      <Pencil size={15} color="#6b7280" />
+                      <Pencil size={17} color={color.onSurfaceVariant} />
                     </button>
-                    <button onClick={() => setConfirmDelete(project.id)} style={{
-                      padding: '14px 12px', background: 'transparent',
-                      border: 'none', borderLeft: '1px solid #f0f0f0',
-                      cursor: 'pointer', display: 'flex', alignItems: 'center',
+                    <button onClick={() => setConfirmDelete(project.id)} aria-label={`Delete ${projectLabel(project)}`} style={{
+                      minWidth: touch.min, minHeight: touch.min, padding: 0, background: 'transparent',
+                      border: 'none', borderLeft: `1px solid ${color.outlineVariant}`,
+                      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
-                      <Trash2 size={16} color="#ef4444" />
+                      <Trash2 size={18} color={color.error} />
                     </button>
                   </div>
                 )}
